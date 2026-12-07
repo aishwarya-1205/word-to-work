@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WordtoWork — Custom ERP, Web, Automation & AI. In writing. In your name.</title>
+  <meta name="description" content="WordtoWork builds custom ERPs, websites, automation systems and AI workflows for companies across the UAE, GCC and Singapore — fixed written quotes, weekly live demos, and the source code in your name from day one." />
+  <meta property="og:title" content="WordtoWork — From words to work" />
+  <meta property="og:description" content="You say it. We build it. You own it. Software studio for the UAE, GCC & Singapore." />
+  <meta property="og:image" content="assets/og-neon.png" />
+  <meta name="theme-color" content="#0A0A0A" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="is-loading">
+
+  <!-- Shared SVG defs: the lens mark -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <!-- Neon mark: three cerulean lenses, the final lens in neon rose -->
+      <symbol id="mark" viewBox="0 0 188 110">
+        <g transform="translate(36.88 55) rotate(-24)"><ellipse rx="9.52" ry="44.8" fill="#007BA7" fill-opacity=".6"/></g>
+        <g transform="translate(74.96 55) rotate(24)"><ellipse rx="11.76" ry="45.92" fill="#007BA7" fill-opacity=".82"/></g>
+        <g transform="translate(113.04 55) rotate(-24)"><ellipse rx="14" ry="47.04" fill="#0A9FD6"/></g>
+        <g transform="translate(151.12 55) rotate(24)"><ellipse rx="17.36" ry="49.28" fill="#FF2D95"/></g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Loader -->
+  <div class="loader" aria-hidden="true">
+    <div class="loader__mark">
+      <span class="loader__lens l1"></span><span class="loader__lens l2"></span>
+      <span class="loader__lens l3"></span><span class="loader__lens l4"></span>
+    </div>
+    <div class="loader__row">
+      <span class="mono">From words to work</span>
+      <span class="mono loader__count">000</span>
+    </div>
+  </div>
+
+  <!-- Cursor -->
+  <div class="cursor" aria-hidden="true"><span class="cursor__label"></span></div>
+
+  <!-- Nav -->
+  <header class="nav">
+    <a href="#top" class="nav__brand" aria-label="WordtoWork home">
+      <svg class="nav__mark"><use href="#mark"/></svg>
+      <span class="nav__name"><span>Word<span class="w2w-to">to</span>Work</span><small class="nav__sub mono">Tech Lab</small></span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="#pledge">The Pledge</a>
+      <a href="#build">What we build</a>
+      <a href="#process">Process</a>
+      <a href="#regions">Regions</a>
+    </nav>
+    <div class="nav__right">
+      <a href="#start" class="btn btn--ink magnetic"><span>Start a project</span></a>
+      <button class="nav__burger" aria-label="Open menu" aria-expanded="false"><i></i><i></i></button>
+    </div>
+  </header>
+
+  <div class="menu" aria-hidden="true">
+    <a href="#pledge">The Pledge</a>
+    <a href="#build">What we build</a>
+    <a href="#process">Process</a>
+    <a href="#regions">Regions</a>
+    <a href="#start">Start a project →</a>
+  </div>
+
+  <main id="top">
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero__meta mono reveal">
+        <span>Software studio</span>
+        <span>ERP · Web · Automation · AI</span>
+        <span>UAE — GCC — Singapore</span>
+      </div>
+
+      <div class="hero__machine">
+        <canvas class="hero__canvas" aria-hidden="true"></canvas>
+        <div class="hero__labels mono" aria-hidden="true">
+          <span class="hl hl--in">Your words ↘</span>
+          <span class="hl hl--out">↗ Working software</span>
+        </div>
+      </div>
+
+      <div class="hero__bottom">
+        <h1 class="hero__title">
+          <span class="line"><span>You say it.</span></span>
+          <span class="line"><span>We build it.</span></span>
+          <span class="line"><span>You <em class="serif grad-text">own</em> it.</span></span>
+        </h1>
+        <div class="hero__aside reveal">
+          <p>
+            Custom ERPs, websites, automation systems and AI workflows for ambitious companies in the
+            UAE, GCC and Singapore. Every promise in writing. Every line of code in your name — from the first commit.
+          </p>
+          <div class="hero__ctas">
+            <a href="#start" class="btn btn--grad magnetic"><span>Describe your problem</span><i class="arrow">→</i></a>
+            <a href="#pledge" class="link-u">Read our pledge</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MARQUEE -->
+    <div class="marquee" aria-label="Our commitments">
+      <div class="marquee__track">
+        <span>Fixed written quotes</span><i>✦</i>
+        <span>Your repo, your name</span><i>✦</i>
+        <span>Pay per working milestone</span><i>✦</i>
+        <span>Live demo every week</span><i>✦</i>
+        <span>No lock-in. Ever.</span><i>✦</i>
+        <span>Fixed written quotes</span><i>✦</i>
+        <span>Your repo, your name</span><i>✦</i>
+        <span>Pay per working milestone</span><i>✦</i>
+        <span>Live demo every week</span><i>✦</i>
+        <span>No lock-in. Ever.</span><i>✦</i>
+      </div>
+    </div>
+
+    <!-- MANIFESTO -->
+    <section class="manifesto" id="why">
+      <div class="manifesto__sticky">
+        <span class="eyebrow mono">(01) — Why we exist</span>
+        <p class="manifesto__text" data-scrub>
+          Too many businesses in this region have been burned. Developers who vanish after the deposit.
+          Apps held hostage. Invoices for work nobody can see. We started WordtoWork to be the opposite —
+          a studio where every promise is written down, every week ends with something you can click,
+          and the code was always yours.
+        </p>
+      </div>
+    </section>
+
+    <!-- PLEDGE / LEDGER -->
+    <section class="pledge" id="pledge">
+      <div class="pledge__head">
+        <span class="eyebrow mono reveal">(02) — The WordtoWork Pledge</span>
+        <h2 class="h2 reveal">Honesty isn't a value we <br/>put on a wall. It's a <em class="serif">clause</em> <br/>in your contract.</h2>
+      </div>
+
+      <article class="ledger reveal">
+        <header class="ledger__top mono">
+          <span>Document No. W2W—PLEDGE—001</span>
+          <span>Attached to every engagement</span>
+        </header>
+
+        <ol class="ledger__list">
+          <li style="--d:0.00s">
+            <span class="ledger__n mono">§1</span>
+            <div><h3>A fixed, written quote — within 72 hours.</h3>
+            <p>Scope, price, timeline and what's <u>not</u> included. In plain language, before you pay anything.</p></div>
+            <span class="ledger__tag mono"><small>Price</small><b>Fixed</b></span>
+          </li>
+          <li style="--d:0.18s">
+            <span class="ledger__n mono">§2</span>
+            <div><h3>Your repository. Your name. From commit one.</h3>
+            <p>Code, cloud accounts and domains are registered to your company — never to us. You can see every line, any day.</p></div>
+            <span class="ledger__tag mono"><small>Ownership</small><b>Yours</b></span>
+          </li>
+          <li style="--d:0.36s">
+            <span class="ledger__n mono">§3</span>
+            <div><h3>Pay only for milestones you can click.</h3>
+            <p>No 100% upfront. Each payment is released against a working, demonstrable piece of the system.</p></div>
+            <span class="ledger__tag mono"><small>Payment</small><b>On delivery</b></span>
+          </li>
+          <li style="--d:0.54s">
+            <span class="ledger__n mono">§4</span>
+            <div><h3>A live demo, every single week.</h3>
+            <p>A staging link you can open from your phone, and a written update of what moved, what's blocked, and why.</p></div>
+            <span class="ledger__tag mono"><small>Visibility</small><b>Weekly</b></span>
+          </li>
+          <li style="--d:0.72s">
+            <span class="ledger__n mono">§5</span>
+            <div><h3>Leave whenever you like — with everything.</h3>
+            <p>Full documentation, credentials and a handover call. No lock-in, no hostage fees, no hard feelings.</p></div>
+            <span class="ledger__tag mono"><small>Freedom</small><b>Guaranteed</b></span>
+          </li>
+        </ol>
+
+        <footer class="ledger__foot">
+          <div class="ledger__sign">
+            <svg viewBox="0 0 320 90" class="signature" aria-hidden="true">
+              <path d="M8 62 C 30 20, 44 18, 48 52 C 52 80, 62 30, 78 34 C 92 38, 84 70, 100 62 C 118 52, 120 26, 136 30 C 150 34, 140 66, 160 60 C 180 54, 186 30, 204 36 C 222 42, 210 70, 232 62 C 252 54, 262 40, 312 44"/>
+            </svg>
+            <span class="mono">Signed — WordtoWork, on behalf of every engineer on your project</span>
+          </div>
+          <div class="stamp" aria-hidden="true">
+            <svg viewBox="0 0 140 140">
+              <defs><path id="circ" d="M70,70 m-54,0 a54,54 0 1,1 108,0 a54,54 0 1,1 -108,0"/></defs>
+              <text><textPath href="#circ">HONEST BY CONTRACT ✦ HONEST BY CONTRACT ✦ </textPath></text>
+            </svg>
+            <svg class="stamp__mark"><use href="#mark"/></svg>
+          </div>
+        </footer>
+      </article>
+    </section>
+
+    <!-- SERVICES -->
+    <section class="build" id="build">
+      <div class="build__head">
+        <span class="eyebrow mono reveal">(03) — What we build</span>
+        <h2 class="h2 reveal">Tell us in your words. <br/>We'll answer in <em class="serif grad-text">working software.</em></h2>
+      </div>
+
+      <ul class="svc">
+        <li class="svc__row" data-cursor="Open">
+          <button class="svc__top" aria-expanded="false">
+            <span class="svc__n mono">01</span>
+            <span class="svc__name">Custom ERP</span>
+            <span class="svc__tags mono">Finance · Inventory · HR · Payroll</span>
+            <span class="svc__plus" aria-hidden="true"></span>
+          </button>
+          <div class="svc__body"><div>
+            <div class="svc__say"><span class="mono">You say</span><p>“Our stock never matches between the warehouse and accounts — and month-end takes two weeks.”</p></div>
+            <div class="svc__lens" aria-hidden="true"><svg><use href="#mark"/></svg></div>
+            <div class="svc__get"><span class="mono">We build</span><p>One system for inventory, purchasing and accounting — barcode intake, real-time reconciliation, VAT-ready reports, built around how your team actually works.</p></div>
+          </div></div>
+        </li>
+        <li class="svc__row" data-cursor="Open">
+          <button class="svc__top" aria-expanded="false">
+            <span class="svc__n mono">02</span>
+            <span class="svc__name">Websites & Platforms</span>
+            <span class="svc__tags mono">Marketing · Booking · Portals · E-com</span>
+            <span class="svc__plus" aria-hidden="true"></span>
+          </button>
+          <div class="svc__body"><div>
+            <div class="svc__say"><span class="mono">You say</span><p>“Our website looks nice but no one books through it. We get everything on WhatsApp instead.”</p></div>
+            <div class="svc__lens" aria-hidden="true"><svg><use href="#mark"/></svg></div>
+            <div class="svc__get"><span class="mono">We build</span><p>A fast, bilingual (EN/AR) site with real booking, payments and a client portal — wired into your calendar, CRM and WhatsApp.</p></div>
+          </div></div>
+        </li>
+        <li class="svc__row" data-cursor="Open">
+          <button class="svc__top" aria-expanded="false">
+            <span class="svc__n mono">03</span>
+            <span class="svc__name">Automation Systems</span>
+            <span class="svc__tags mono">Workflows · Approvals · Data sync</span>
+            <span class="svc__plus" aria-hidden="true"></span>
+          </button>
+          <div class="svc__body"><div>
+            <div class="svc__say"><span class="mono">You say</span><p>“My team retypes the same data into three different systems every day.”</p></div>
+            <div class="svc__lens" aria-hidden="true"><svg><use href="#mark"/></svg></div>
+            <div class="svc__get"><span class="mono">We build</span><p>Automations that move data between your tools on their own — with audit logs, alerts when something fails, and a dashboard showing hours saved.</p></div>
+          </div></div>
+        </li>
+        <li class="svc__row" data-cursor="Open">
+          <button class="svc__top" aria-expanded="false">
+            <span class="svc__n mono">04</span>
+            <span class="svc__name">AI Workflows</span>
+            <span class="svc__tags mono">Agents · Document AI · Assistants</span>
+            <span class="svc__plus" aria-hidden="true"></span>
+          </button>
+          <div class="svc__body"><div>
+            <div class="svc__say"><span class="mono">You say</span><p>“Can AI actually help us — or is it just hype?”</p></div>
+            <div class="svc__lens" aria-hidden="true"><svg><use href="#mark"/></svg></div>
+            <div class="svc__get"><span class="mono">We build</span><p>An honest answer first. Then, where it pays off: AI that reads invoices, qualifies leads, or answers customers — measured, supervised, and on your data only.</p></div>
+          </div></div>
+        </li>
+        <li class="svc__row" data-cursor="Open">
+          <button class="svc__top" aria-expanded="false">
+            <span class="svc__n mono">05</span>
+            <span class="svc__name">Rescue & Takeover</span>
+            <span class="svc__tags mono">Audits · Recovery · Stabilisation</span>
+            <span class="svc__plus" aria-hidden="true"></span>
+          </button>
+          <div class="svc__body"><div>
+            <div class="svc__say"><span class="mono">You say</span><p>“Our last developer disappeared and we don't even know where our code is.”</p></div>
+            <div class="svc__lens" aria-hidden="true"><svg><use href="#mark"/></svg></div>
+            <div class="svc__get"><span class="mono">We build</span><p>A written audit of what you have, recovery of your access and assets, and a clear plan to finish or rebuild — your choice, priced up front.</p></div>
+          </div></div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- PROCESS (horizontal) -->
+    <section class="process" id="process">
+      <div class="process__sticky">
+        <div class="process__bar">
+          <span class="eyebrow mono">(04) — How words become work</span>
+          <div class="process__progress"><i></i></div>
+        </div>
+        <div class="process__track">
+          <div class="pcard pcard--intro">
+            <h2 class="h2">Four lenses. <br/>No <em class="serif">black boxes.</em></h2>
+            <p>Every project passes through the same four stages. You see — and sign off — each one before the next begins.</p>
+          </div>
+          <article class="pcard">
+            <svg class="pcard__mark" viewBox="-4 -4 196 118" aria-hidden="true"><g class="pm pm1 is-new" transform="translate(36.88 55) rotate(-24)"><ellipse rx="9.52" ry="44.8"/></g><g class="pm pm2 is-ghost" transform="translate(74.96 55) rotate(24)"><ellipse rx="11.76" ry="45.92"/></g><g class="pm pm3 is-ghost" transform="translate(113.04 55) rotate(-24)"><ellipse rx="14" ry="47.04"/></g><g class="pm pm4 is-ghost" transform="translate(151.12 55) rotate(24)"><ellipse rx="17.36" ry="49.28"/></g></svg>
+            <span class="pcard__step mono">1/4</span>
+            <span class="mono pcard__n">Lens 01 / Words</span>
+            <h3>Listen</h3>
+            <p>A free working session. We map your operations in your language, not ours — and tell you honestly if software is even the answer.</p>
+            <span class="pcard__out mono">You get → Problem map</span>
+          </article>
+          <article class="pcard">
+            <svg class="pcard__mark" viewBox="-4 -4 196 118" aria-hidden="true"><g class="pm pm1 is-on" transform="translate(36.88 55) rotate(-24)"><ellipse rx="9.52" ry="44.8"/></g><g class="pm pm2 is-new" transform="translate(74.96 55) rotate(24)"><ellipse rx="11.76" ry="45.92"/></g><g class="pm pm3 is-ghost" transform="translate(113.04 55) rotate(-24)"><ellipse rx="14" ry="47.04"/></g><g class="pm pm4 is-ghost" transform="translate(151.12 55) rotate(24)"><ellipse rx="17.36" ry="49.28"/></g></svg>
+            <span class="pcard__step mono">2/4</span>
+            <span class="mono pcard__n">Lens 02 / Blueprint</span>
+            <h3>Define</h3>
+            <p>Clickable prototype, written scope and a fixed price within 72 hours. Milestones tied to things you can see working.</p>
+            <span class="pcard__out mono">You get → Fixed quote</span>
+          </article>
+          <article class="pcard">
+            <svg class="pcard__mark" viewBox="-4 -4 196 118" aria-hidden="true"><g class="pm pm1 is-on" transform="translate(36.88 55) rotate(-24)"><ellipse rx="9.52" ry="44.8"/></g><g class="pm pm2 is-on" transform="translate(74.96 55) rotate(24)"><ellipse rx="11.76" ry="45.92"/></g><g class="pm pm3 is-new" transform="translate(113.04 55) rotate(-24)"><ellipse rx="14" ry="47.04"/></g><g class="pm pm4 is-ghost" transform="translate(151.12 55) rotate(24)"><ellipse rx="17.36" ry="49.28"/></g></svg>
+            <span class="pcard__step mono">3/4</span>
+            <span class="mono pcard__n">Lens 03 / Build</span>
+            <h3>Build in the open</h3>
+            <p>Weekly demos, a live staging link and access to the repository. Pay only when each milestone works.</p>
+            <span class="pcard__out mono">You get → Weekly demos</span>
+          </article>
+          <article class="pcard pcard--final">
+            <svg class="pcard__mark" viewBox="-4 -4 196 118" aria-hidden="true"><g class="pm pm1 is-on" transform="translate(36.88 55) rotate(-24)"><ellipse rx="9.52" ry="44.8"/></g><g class="pm pm2 is-on" transform="translate(74.96 55) rotate(24)"><ellipse rx="11.76" ry="45.92"/></g><g class="pm pm3 is-on" transform="translate(113.04 55) rotate(-24)"><ellipse rx="14" ry="47.04"/></g><g class="pm pm4 is-new" transform="translate(151.12 55) rotate(24)"><ellipse rx="17.36" ry="49.28"/></g></svg>
+            <span class="pcard__step mono">4/4</span>
+            <span class="mono pcard__n">Lens 04 / Work</span>
+            <h3>Launch & hand over</h3>
+            <p>Go-live, training for your team, full documentation — and support plans that are optional, not a trap.</p>
+            <span class="pcard__out mono">You get → Software you own</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- WON'T DO -->
+    <section class="wont">
+      <span class="eyebrow mono reveal">(05) — What we'll never do</span>
+      <h2 class="h2 reveal">Our shortest list. <br/>And our <em class="serif grad-text">most important.</em></h2>
+      <ul class="wont__list">
+        <li><s>Ask for 100% upfront</s><span class="mono">✕</span></li>
+        <li><s>Keep your code on our servers</s><span class="mono">✕</span></li>
+        <li><s>Bill by the vague, endless hour</s><span class="mono">✕</span></li>
+        <li><s>Quietly outsource your project</s><span class="mono">✕</span></li>
+        <li><s>Sell you AI you don't need</s><span class="mono">✕</span></li>
+        <li><s>Disappear after launch</s><span class="mono">✕</span></li>
+      </ul>
+    </section>
+
+    <!-- REGIONS -->
+    <section class="regions" id="regions">
+      <div class="regions__head">
+        <span class="eyebrow mono reveal">(06) — Where we work</span>
+        <h2 class="h2 reveal">Your timezone. <br/>Your <em class="serif">language.</em> Your laws.</h2>
+        <p class="reveal">We work in your business hours, build bilingual EN/AR interfaces, and design for local requirements — UAE VAT &amp; e-invoicing, WPS payroll, Singapore GST and PDPA.</p>
+      </div>
+      <ul class="cities">
+        <li><span class="cities__name">Dubai</span><span class="mono">UAE · UTC+4</span><b class="mono" data-clock="Asia/Dubai" data-sec>--:--:--</b></li>
+        <li><span class="cities__name">Abu Dhabi</span><span class="mono">UAE · UTC+4</span><b class="mono" data-clock="Asia/Dubai" data-sec>--:--:--</b></li>
+        <li><span class="cities__name">Riyadh</span><span class="mono">KSA · UTC+3</span><b class="mono" data-clock="Asia/Riyadh" data-sec>--:--:--</b></li>
+        <li><span class="cities__name">Doha</span><span class="mono">Qatar · UTC+3</span><b class="mono" data-clock="Asia/Qatar" data-sec>--:--:--</b></li>
+        <li><span class="cities__name">Singapore</span><span class="mono">SG · UTC+8</span><b class="mono" data-clock="Asia/Singapore" data-sec>--:--:--</b></li>
+      </ul>
+    </section>
+
+    <!-- CTA -->
+    <section class="start" id="start">
+      <div class="start__glow" aria-hidden="true"></div>
+      <span class="eyebrow mono reveal">(07) — Start here</span>
+      <h2 class="start__title reveal">Tell us in <em class="serif">words.</em></h2>
+      <p class="start__sub reveal">Describe the problem like you'd explain it to a friend. A senior engineer — not a salesperson — replies with an honest take, and a written quote within 72 hours if we're the right fit.</p>
+
+      <form class="start__form reveal" novalidate>
+        <label class="sr-only" for="f-words">Describe your problem</label>
+        <textarea id="f-words" name="words" rows="3" placeholder="e.g. “We run 4 clinics and bookings, billing and stock are all in different systems…”" required></textarea>
+        <div class="start__row">
+          <label class="sr-only" for="f-email">Work email</label>
+          <input id="f-email" name="email" type="email" placeholder="Work email" required />
+          <label class="sr-only" for="f-region">Region</label>
+          <select id="f-region" name="region">
+            <option>UAE</option><option>Saudi Arabia</option><option>Qatar</option><option>Singapore</option><option>Elsewhere</option>
+          </select>
+          <button class="btn btn--grad magnetic" type="submit"><span>Turn words into work</span><i class="arrow">→</i></button>
+        </div>
+        <p class="start__note mono" aria-live="polite">No sales calls unless you ask. No newsletter. We read every message.</p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__grid">
+      <div>
+        <span class="mono footer__k">Write to us</span>
+        <a href="mailto:hello@wordtowork.com" class="footer__mail link-u">hello@wordtowork.com</a>
+      </div>
+      <div>
+        <span class="mono footer__k">Navigate</span>
+        <a href="#pledge">The Pledge</a><a href="#build">What we build</a><a href="#process">Process</a><a href="#start">Start a project</a>
+      </div>
+      <div>
+        <span class="mono footer__k">Verify us</span>
+        <!-- Honesty signal: replace with your real registered entity details -->
+        <span>WordtoWork [Legal entity name]</span>
+        <span>Trade Licence No. [XXXXXXX]</span>
+        <span>[Free zone / Emirate]</span>
+      </div>
+    </div>
+    <div class="footer__word" aria-hidden="true">Word<span class="w2w-to">to</span>Work<sup>™</sup></div>
+    <div class="footer__base mono">
+      <span>© <span data-year>2026</span> WordtoWork Tech Lab. From words to work.</span>
+      <a href="#top" class="link-u">Back to top ↑</a>
+    </div>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+# Cloudflare Wrangler local cache (account id, project cache, temp builds)
+.wrangler/
+
+# Local backup of the pre-neon theme — not part of the site
+_backup-pre-neon/
+
+# Environment / secrets
+.env
+.env.*
+.dev.vars
+
+# Node (if tooling is added later)
+node_modules/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor & OS clutter
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Claude Code local settings
+.claude/settings.local.json
