@@ -65,25 +65,32 @@
 
     <!-- HERO -->
     <section class="hero">
-      <div class="hero__copy">
-        <h1 class="hero__title">
-          <span class="line"><span>Custom business software,</span></span>
-          <span class="line"><span>delivered on written terms</span></span>
-          <span class="line"><span>and owned by you.</span></span>
-        </h1>
-        <div class="hero__aside">
-          <p>We build custom ERPs, CRMs, websites, mobile apps and AI-integrated software for companies in the UAE, GCC and Singapore.</p>
-          <div class="hero__ctas">
-            <a href="#start" class="btn">Start a project</a>
-            <a href="#pledge" class="link-u">Read our terms</a>
+      <div class="hero__stage">
+        <!-- Silent story film. Played from main.js; visitors who prefer less motion get the poster instead. -->
+        <video class="hero__video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-poster="assets/hero-poster.webp">
+          <source src="assets/hero-story.mp4" type="video/mp4" media="(min-width: 761px)" />
+          <source src="assets/hero-story-mobile.mp4" type="video/mp4" />
+        </video>
+        <div class="hero__copy">
+          <h1 class="hero__title">
+            <span class="line"><span>Custom business</span></span>
+            <span class="line"><span>software, delivered</span></span>
+            <span class="line"><span>on written terms</span></span>
+            <span class="line"><span>and owned by you.</span></span>
+          </h1>
+          <div class="hero__aside">
+            <p>We build custom ERPs, CRMs, websites, mobile apps and AI-integrated software for companies in the UAE, GCC and Singapore.</p>
+            <div class="hero__ctas">
+              <a href="#start" class="btn">Start a project</a>
+              <a href="#pledge" class="link-u">Read our terms</a>
+            </div>
           </div>
         </div>
-      </div>
-
-      <div class="hero__machine" aria-hidden="true">
-        <canvas class="hero__canvas"></canvas>
-        <span class="hl hl--in">What you tell us</span>
-        <span class="hl hl--out">What we deliver</span>
+        <p class="sr-only">Background film: a business owner signs with an agency that goes quiet and locks them out of their code. WordtoWork then sends a fixed quote, shows a demo every week and hands over code the owner keeps.</p>
+        <button class="hero__toggle" type="button" aria-label="Play background film" hidden>
+          <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z"/></svg>
+          <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.5v11l8.5-5.5z"/></svg>
+        </button>
       </div>
 
       <dl class="facts">
