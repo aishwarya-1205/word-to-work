@@ -183,6 +183,7 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 
 /* ---------- Pledge document ---------- */
 .pledge { padding: var(--section) var(--pad); }
+.build + .pledge { padding-top: 0; } /* same background: one gap, not two */
 .ledger { background: var(--doc); color: var(--doc-ink); border-radius: 12px; padding: clamp(24px, 4vw, 56px); padding-bottom: clamp(8px, 2vw, 28px); }
 .ledger__top { display: flex; justify-content: space-between; align-items: center; font-weight: 600; padding-bottom: 20px; border-bottom: 2px solid var(--doc-ink); }
 .ledger__top svg { width: 48px; height: 28px; }
@@ -214,17 +215,6 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 .svc__list { display: grid; gap: 10px; align-content: start; }
 .svc__list li { position: relative; padding-left: 26px; color: var(--ink-2); font-size: 15px; }
 .svc__list li::before { content: ""; position: absolute; left: 2px; top: .45em; width: 11px; height: 6px; border: solid var(--cerulean-2); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
-
-/* ---------- Clients ---------- */
-.clients { padding: var(--section) var(--pad); background: var(--paper); border-block: 1px solid var(--line); }
-.client { display: grid; grid-template-columns: 1fr 1.6fr; gap: 56px; align-items: stretch; }
-.client__logo { display: grid; place-items: center; min-height: 260px; padding: 32px; background: #fff; border-radius: 12px; }
-.client__logo img { width: min(320px, 100%); height: auto; }
-.client h3 { font-size: clamp(1.25rem, 2vw, 1.6rem); font-weight: 600; letter-spacing: -.02em; line-height: 1.25; }
-.client__body > p { margin-top: 14px; color: var(--ink-2); font-size: 17px; max-width: 60ch; }
-.client__facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 28px 0; padding-top: 24px; border-top: 1px solid var(--line); }
-.client__facts dt { color: var(--muted); font-size: 13px; margin-bottom: 4px; }
-.client__facts dd { font-weight: 600; font-size: 15px; line-height: 1.45; }
 
 /* ---------- Process ---------- */
 .process { position: relative; height: 280vh; background: var(--paper); border-block: 1px solid var(--line); }
@@ -323,7 +313,6 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
   .regions, .start { grid-template-columns: 1fr; gap: 48px; }
   .svc__row { grid-template-columns: 1.4fr 1fr; gap: 18px 32px; }
   .svc__row h3 { grid-column: 1 / -1; }
-  .client { grid-template-columns: 1fr; gap: 32px; }
   .facts { grid-template-columns: 1fr 1fr; }
   .facts > div { padding-bottom: 22px; }
   .facts > div:nth-child(3) { padding-left: 0; border-left: 0; }
@@ -343,8 +332,6 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
   .ledger__list li { grid-template-columns: 20px 1fr; gap: 12px; }
   .ledger__tag { grid-column: 2; display: flex; gap: 8px; align-items: baseline; font-size: 14px; }
   .svc__row { grid-template-columns: 1fr; gap: 18px; }
-  .client__logo { min-height: 180px; }
-  .client__facts { grid-template-columns: 1fr; gap: 16px; }
   .wont__list { grid-template-columns: 1fr; }
   .start__row { grid-template-columns: 1fr; }
   .start__form .btn { justify-self: stretch; }

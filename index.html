@@ -41,7 +41,6 @@
     </a>
     <nav class="nav__links" aria-label="Primary">
       <a href="#build">Services</a>
-      <a href="#clients">Clients</a>
       <a href="#pledge">Our terms</a>
       <a href="#process">Process</a>
       <a href="#regions">Regions</a>
@@ -54,7 +53,6 @@
 
   <nav class="menu" id="menu" aria-label="Mobile">
     <a href="#build">Services</a>
-    <a href="#clients">Clients</a>
     <a href="#pledge">Our terms</a>
     <a href="#process">Process</a>
     <a href="#regions">Regions</a>
@@ -66,11 +64,12 @@
     <!-- HERO -->
     <section class="hero">
       <div class="hero__stage">
-        <!-- Silent story film. Played from main.js; visitors who prefer less motion get the poster instead. -->
-        <video class="hero__video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-poster="assets/hero-poster.webp">
-          <source src="assets/hero-story.mp4" type="video/mp4" media="(min-width: 761px)" />
-          <source src="assets/hero-story-mobile.mp4" type="video/mp4" />
-        </video>
+        <!-- Silent story film, streamed by main.js at the quality each connection can sustain.
+             Visitors who prefer less motion, or whose browser cannot stream it, get the poster instead. -->
+        <video class="hero__video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"
+          data-poster="assets/hero-poster.webp"
+          data-src="assets/hero/desktop/master.m3u8"
+          data-src-mobile="assets/hero/mobile/master.m3u8"></video>
         <div class="hero__copy">
           <h1 class="hero__title">
             <span class="line"><span>Custom business</span></span>
@@ -184,28 +183,6 @@
           <ul class="svc__list" aria-label="Project recovery: what is included"><li>Written technical audit</li><li>Recovery of code, accounts and domains</li><li>Stabilisation and completion</li></ul>
         </li>
       </ul>
-    </section>
-
-    <!-- CLIENTS: to add another, duplicate the <article> -->
-    <section class="clients" id="clients">
-      <div class="head reveal">
-        <h2 class="h2">Who we have built for</h2>
-      </div>
-      <article class="client reveal">
-        <a class="client__logo" href="https://kenzollubes.com/" target="_blank" rel="noopener" aria-label="Visit the Kenzol website (opens in a new tab)">
-          <img src="assets/client-kenzol.webp" width="1200" height="578" alt="Kenzol" loading="lazy" />
-        </a>
-        <div class="client__body">
-          <h3>Kenzol Multi Industries FZC</h3>
-          <p>Kenzol manufactures lubricants and greases for the automotive, marine and industrial sectors. Its facility has an installed capacity of more than 60,000 MT a year. We developed its ERP, along with other software for the business.</p>
-          <dl class="client__facts">
-            <div><dt>Industry</dt><dd>Lubricant manufacturing</dd></div>
-            <div><dt>Location</dt><dd>Hamriyah Free Zone, Sharjah, UAE</dd></div>
-            <div><dt>What we delivered</dt><dd>ERP and other business software</dd></div>
-          </dl>
-          <a class="link-u" href="https://kenzollubes.com/" target="_blank" rel="noopener">Visit kenzollubes.com</a>
-        </div>
-      </article>
     </section>
 
     <!-- PLEDGE / LEDGER -->
@@ -359,7 +336,6 @@
       <div>
         <h2>Company</h2>
         <a href="#build">Services</a>
-        <a href="#clients">Clients</a>
         <a href="#pledge">Our terms</a>
         <a href="#process">Process</a>
         <a href="#regions">Regions</a>

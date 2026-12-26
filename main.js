@@ -50,11 +50,58 @@
       toggle.classList.toggle('is-playing', wanted);
       toggle.setAttribute('aria-label', wanted ? 'Pause background film' : 'Play background film');
     };
+    const giveUp = () => { wanted = false; showStill(); paint(); };
+
+    // Adaptive (HLS) streaming: the film is stored at 1080p, 720p, 480p and 360p in
+    // 3-second chunks, and quality follows the visitor's connection, so a slow
+    // network lowers the picture instead of stopping it. Apple browsers stream HLS
+    // natively; everywhere else hls.js (self-hosted, loaded on first play) does it.
+    let attaching = null;
+    const attach = () => attaching || (attaching = new Promise((resolve, reject) => {
+      const src = matchMedia('(min-width: 761px)').matches ? film.dataset.src : film.dataset.srcMobile;
+      const native = film.canPlayType('application/vnd.apple.mpegurl');
+      if (native && navigator.vendor === 'Apple Computer, Inc.') { film.src = src; resolve(); return; }
+      const script = document.createElement('script');
+      script.src = 'assets/vendor/hls.light.min.js';
+      script.onload = () => {
+        const Hls = window.Hls;
+        if (!Hls || !Hls.isSupported()) {
+          if (native) { film.src = src; resolve(); } else reject(new Error('HLS unsupported'));
+          return;
+        }
+        const downlink = navigator.connection?.downlink; // Mbit/s, where the browser reports it
+        const hls = new Hls({
+          capLevelToPlayerSize: true, // never fetch more pixels than the screen shows
+          abrEwmaDefaultEstimate: downlink ? downlink * 7e5 : 1e6, // first-chunk guess, bit/s
+          maxBufferLength: 30, // the whole 27 s film once it is flowing
+          // A 3 s chunk that has not arrived within 6 s is abandoned and fetched again
+          // at a lower quality, so a sudden slowdown costs a moment, not a long freeze.
+          fragLoadPolicy: { default: {
+            maxTimeToFirstByteMs: 4000, maxLoadTimeMs: 6000,
+            timeoutRetry: { maxNumRetry: 4, retryDelayMs: 0, maxRetryDelayMs: 0 },
+            errorRetry: { maxNumRetry: 6, retryDelayMs: 1000, maxRetryDelayMs: 8000 },
+          } },
+        });
+        let recovered = false;
+        hls.on(Hls.Events.ERROR, (_, d) => {
+          if (!d.fatal) return; // hls.js retries these itself
+          if (d.type === Hls.ErrorTypes.NETWORK_ERROR) hls.startLoad();
+          else if (d.type === Hls.ErrorTypes.MEDIA_ERROR && !recovered) { recovered = true; hls.recoverMediaError(); }
+          else { hls.destroy(); giveUp(); }
+        });
+        hls.loadSource(src);
+        hls.attachMedia(film);
+        resolve();
+      };
+      script.onerror = () => reject(new Error('hls.js failed to load'));
+      document.head.append(script);
+    }));
+
     const sync = () => {
       if (!wanted || !inView) { film.pause(); return; }
-      film.play().catch(err => {
+      attach().then(() => wanted && inView && film.play()).catch(err => {
         if (err.name === 'AbortError') return; // paused again before it started
-        wanted = false; showStill(); paint();  // autoplay blocked, e.g. low power mode
+        giveUp(); // autoplay blocked (e.g. low power mode) or the stream is unavailable
       });
     };
     film.muted = true;
