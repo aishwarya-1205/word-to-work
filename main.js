@@ -105,6 +105,12 @@
       });
     };
     film.muted = true;
+    // Play the film a little slower than it was cut (27 s becomes about 34 s), so the
+    // captions have time to be read. Browsers can reset the rate when a source loads.
+    const SPEED = 0.8;
+    const setSpeed = () => { film.defaultPlaybackRate = SPEED; film.playbackRate = SPEED; };
+    setSpeed();
+    film.addEventListener('loadedmetadata', setSpeed);
     film.addEventListener('playing', () => film.classList.add('is-on'));
     toggle.addEventListener('click', () => { wanted = !wanted; paint(); sync(); });
     new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }).observe(film);
