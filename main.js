@@ -242,132 +242,150 @@
   }
 
   /* ---------- Globe ----------
-     The globe is built from the WordtoWork mark. Seen from outside, each line of
-     longitude is a lens, the same shape as the four lenses of the W; as the globe
-     turns, each lens swells from a hairline to a full disc and back. The axis
-     leans 24 degrees, the angle of the lenses in the mark (and close to Earth's
-     own 23.4). The palette is the mark's: three ceruleans and one rose lens. Land
-     is a faint layer of fine dots from a 360x180 Natural Earth bitmap
-     (assets/globe-land.bin). Drag to turn it; it pauses when off screen. */
+     A night Earth, drawn by a WebGL shader. Two equirectangular textures, built
+     offline: land (Natural Earth 1:50m, public domain) and city lights, splatted
+     from the GeoNames places of 1,000+ people and weighted by population
+     (assets/globe-LICENSE.txt). Each pixel of the disc is turned into a point on
+     the sphere, tilted and spun, and looked up in both. Lights glow warm against
+     a moonlit surface under a cerulean haze. Drag to turn it; it pauses off
+     screen, and draws one still frame for reduced motion. */
   {
     const wrap = $('.globe');
     const cv = $('.globe__canvas');
-    const g = cv.getContext('2d');
-    const AXIS = 24 * Math.PI / 180, SPIN = 0.16; // lean of the axis; radians per second
-    // the mark's lenses: colour and opacity, cycled round the globe; rose appears once
-    const INK = [['0,123,167', .5], ['0,123,167', .62], ['10,159,214', .55], ['0,123,167', .5], ['0,123,167', .62], ['10,159,214', .55], ['0,123,167', .5], ['255,45,149', .42]];
-    const N = INK.length;
-    let dots = null, W = 0, R = 0, dpr = 1, rot = 0.4, vel = SPIN, last = 0, seen = false, running = false, held = null;
+    const gl = cv.getContext('webgl2', { antialias: false, alpha: true, premultipliedAlpha: true });
+    const LEAN = 0.36, TILT = 0.34, SPIN = 0.07; // radians; radians per second
+    let lon = -0.55, vel = -SPIN, last = 0, seen = false, running = false, held = null, ready = false, px = 1, uM, uPx;
 
-    const size = () => {
-      dpr = Math.min(devicePixelRatio || 1, 2);
-      W = cv.clientWidth; cv.width = cv.height = Math.round(W * dpr);
-      R = W * 0.38;
-    };
-    const build = buf => {
-      const bits = new Uint8Array(buf), out = [], step = 1.25;
-      const land = (la, lo) => {
-        const row = Math.min(179, Math.floor(90 - la)), col = Math.floor(((lo + 180) % 360 + 360) % 360);
-        return (bits[row * 45 + (col >> 3)] >> (7 - (col & 7))) & 1;
+    const VS = `#version 300 es
+      in vec2 a; out vec2 p;
+      void main() { p = a; gl_Position = vec4(a, 0., 1.); }`;
+    const FS = `#version 300 es
+      precision highp float;
+      in vec2 p; out vec4 o;
+      uniform sampler2D uLand, uLights; uniform mat3 uM; uniform float uPx;
+      const float R = .8;
+      const vec3 SKY = vec3(.04, .62, .84);
+      void main() {
+        vec2 q = p / R; float r = length(q), aa = uPx / R * 1.5;
+        float h = max(r - 1., 0.);
+        float glow = exp(-h * 12.) * .4 + exp(-h * 60.) * .28;     // haze beyond the limb
+        vec3 col = SKY * glow; float al = glow;
+        if (r < 1.) {
+          vec3 n = vec3(q, sqrt(1. - r * r));
+          vec3 w = uM * n;
+          vec2 uv = vec2(atan(w.x, w.z) / 6.2831853 + .5, .5 - asin(clamp(w.y, -1., 1.)) / 3.1415927);
+          // pick the derivatives that do not jump at the date line
+          vec2 u2 = vec2(fract(uv.x + .5) - .5, uv.y);
+          vec2 dx = dFdx(uv), dy = dFdy(uv);
+          if (fwidth(uv.x) > fwidth(u2.x)) { dx = dFdx(u2); dy = dFdy(u2); }
+          float land = textureGrad(uLand, uv, dx, dy).r;
+          float shelf = textureGrad(uLand, uv, dx * 20., dy * 20.).r;
+          float city = textureGrad(uLights, uv, dx, dy).r;
+          float halo = textureGrad(uLights, uv, dx * 10., dy * 10.).r;
+          vec3 L = normalize(vec3(-.6, .55, .58));
+          float d = max(dot(n, L), 0.), fres = pow(1. - n.z, 3.);
+          vec3 sea = mix(vec3(.010, .020, .030), vec3(.020, .055, .075), shelf * .9);
+          vec3 base = mix(sea, vec3(.075, .105, .125), land) * (.35 + 1.1 * d);
+          base += (1. - land) * pow(max(dot(n, normalize(L + vec3(0, 0, 1))), 0.), 40.) * vec3(.05, .16, .24);
+          float limb = smoothstep(.0, .3, n.z);
+          base += (vec3(1., .84, .6) * pow(city, 1.5) * 1.25 + vec3(1., .62, .3) * halo * .3) * limb;
+          base = mix(base, SKY * .75, fres * .75);
+          base += SKY * pow(1. - n.z, 8.) * .38;                     // thin bright rim
+          float e = smoothstep(1., 1. - aa, r);
+          col = mix(col, base, e); al = mix(al, 1., e);
+        }
+        o = vec4(col, al);
+      }`;
+
+    const matrix = () => { // view -> world: lean in the screen plane, tilt toward us, spin
+      const cl = Math.cos(LEAN), sl = Math.sin(LEAN), ct = Math.cos(TILT), st = Math.sin(TILT), cr = Math.cos(lon), sr = Math.sin(lon);
+      const f = ([x, y, z]) => {
+        [x, y] = [x * cl - y * sl, x * sl + y * cl];
+        [y, z] = [y * ct + z * st, -y * st + z * ct];
+        return [x * cr + z * sr, y, -x * sr + z * cr];
       };
-      for (let la = -84; la <= 84; la += step) {
-        const d = step / Math.cos(la * Math.PI / 180);
-        for (let lo = -180; lo < 180; lo += d) if (land(la, lo)) {
-          const a = la * Math.PI / 180, b = lo * Math.PI / 180;
-          out.push(Math.cos(a), Math.sin(a), b);
-        }
-      }
-      return new Float32Array(out);
+      return [...f([1, 0, 0]), ...f([0, 1, 0]), ...f([0, 0, 1])];
     };
-
+    const size = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 2), s = Math.round(cv.clientWidth * dpr);
+      if (cv.width !== s) { cv.width = cv.height = s; }
+      px = 2 / s;
+    };
     function draw() {
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      g.clearRect(0, 0, W, W);
-      g.translate(W / 2, W / 2);
-      g.rotate(AXIS);
-
-      // a dark body so the lenses read as glass over a sphere
-      let gr = g.createRadialGradient(-R * .3, -R * .35, R * .05, 0, 0, R);
-      gr.addColorStop(0, '#111b22'); gr.addColorStop(1, '#090d10');
-      g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill();
-
-      // the lenses: meridian i sits at longitude rot + i*pi/N and projects to an
-      // ellipse R wide by R|sin| across, drawn additively so overlaps brighten
-      g.globalCompositeOperation = 'lighter';
-      for (let i = 0; i < N; i++) {
-        const s = Math.sin(rot + i * Math.PI / N), rx = Math.max(.6, R * Math.abs(s));
-        const [c, a] = INK[i];
-        const lg = g.createLinearGradient(-rx, 0, rx, 0); // light falls from the left, as on the mark
-        lg.addColorStop(0, `rgba(${c},${a * .36})`); lg.addColorStop(.55, `rgba(${c},${a * .17})`); lg.addColorStop(1, `rgba(${c},${a * .05})`);
-        g.fillStyle = lg;
-        g.beginPath(); g.ellipse(0, 0, rx, R, 0, 0, 7); g.fill();
-        // its rim catches the light most when the lens is thin and edge-on
-        g.strokeStyle = `rgba(${c},${.22 + .6 * (1 - Math.abs(s))})`; g.lineWidth = i === N - 1 ? 1.4 : 1;
-        g.stroke();
-      }
-      g.globalCompositeOperation = 'source-over';
-
-      // land: dark ink dots on the near side, like a map etched into the glass
-      if (dots) {
-        const buckets = [[], [], [], []];
-        for (let i = 0; i < dots.length; i += 3) {
-          const cl = dots[i], lo = dots[i + 2] + rot;
-          const z = cl * Math.cos(lo);
-          if (z <= 0.04) continue;
-          buckets[Math.min(3, z * 4 | 0)].push(cl * Math.sin(lo) * R, -dots[i + 1] * R);
-        }
-        buckets.forEach((pts, k) => {
-          g.fillStyle = `rgba(4,8,11,${.28 + k * .14})`;
-          const sz = 1.1 + k * .22;
-          g.beginPath();
-          for (let j = 0; j < pts.length; j += 2) g.rect(pts[j] - sz / 2, pts[j + 1] - sz / 2, sz, sz);
-          g.fill();
-        });
-      }
-
-      // a crisp outline and a highlight on the lit edge
-      g.strokeStyle = 'rgba(191,217,228,.22)'; g.lineWidth = 1;
-      g.beginPath(); g.arc(0, 0, R, 0, 7); g.stroke();
-      g.strokeStyle = 'rgba(232,246,252,.35)'; g.lineWidth = 1.5;
-      g.beginPath(); g.arc(0, 0, R - .5, Math.PI * .95, Math.PI * 1.35); g.stroke();
+      if (!ready) return;
+      gl.viewport(0, 0, cv.width, cv.height);
+      gl.uniformMatrix3fv(uM, false, matrix()); gl.uniform1f(uPx, px);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     function frame(now) {
       if (!running) return;
       requestAnimationFrame(frame);
       const t = now / 1000, dt = Math.min(0.05, t - (last || t)); last = t;
-      if (!held) { vel += (SPIN - vel) * Math.min(1, dt * 1.2); rot += vel * dt; }
+      if (!held) { vel += (-SPIN - vel) * Math.min(1, dt * 1.2); lon += vel * dt; }
       draw();
     }
     const run = on => {
-      if (on === running || !dots) return;
-      running = on && !reduce;
-      if (running) { last = 0; requestAnimationFrame(frame); } else draw();
+      on = on && ready && !reduce;
+      if (on === running) return;
+      running = on;
+      if (running) { last = 0; requestAnimationFrame(frame); }
     };
+    const setup = imgs => {
+      const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+      const pr = gl.createProgram();
+      gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS));
+      gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw Error('globe shader');
+      gl.useProgram(pr);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+      imgs.forEach((img, i) => {
+        gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+        gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, img);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+      });
+      gl.uniform1i(gl.getUniformLocation(pr, 'uLand'), 0); gl.uniform1i(gl.getUniformLocation(pr, 'uLights'), 1);
+      uM = gl.getUniformLocation(pr, 'uM'); uPx = gl.getUniformLocation(pr, 'uPx');
+      ready = true; size(); draw();
+      wrap.classList.add('is-ready');
+    };
+    const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 
-    wrap.addEventListener('pointerdown', e => {
-      held = { x: e.clientX, rot, t: performance.now() };
-      wrap.setPointerCapture(e.pointerId);
-    });
-    wrap.addEventListener('pointermove', e => {
-      if (!held) return;
-      const nr = held.rot + (e.clientX - held.x) * 2.4 / W, now = performance.now();
-      vel = (nr - rot) / Math.max(0.016, (now - held.t) / 1000); held.t = now;
-      rot = nr;
-      if (!running) draw();
-    });
-    const release = () => { held = null; vel = Math.max(-3, Math.min(3, vel)); };
-    wrap.addEventListener('pointerup', release);
-    wrap.addEventListener('pointercancel', release);
-    addEventListener('resize', () => { size(); if (dots && !running) draw(); });
+    if (!gl) wrap.hidden = true;
+    else {
+      wrap.addEventListener('pointerdown', e => {
+        held = { x: e.clientX, lon, t: performance.now() };
+        wrap.setPointerCapture(e.pointerId);
+      });
+      wrap.addEventListener('pointermove', e => {
+        if (!held) return;
+        const nl = held.lon - (e.clientX - held.x) * 2.6 / cv.clientWidth, now = performance.now();
+        vel = (nl - lon) / Math.max(0.016, (now - held.t) / 1000); held.t = now;
+        lon = nl;
+        if (!running) draw();
+      });
+      const release = () => { held = null; vel = Math.max(-3, Math.min(3, vel)); };
+      wrap.addEventListener('pointerup', release);
+      wrap.addEventListener('pointercancel', release);
+      addEventListener('resize', () => { if (ready) { size(); draw(); } });
+      cv.addEventListener('webglcontextlost', () => { ready = false; running = false; });
 
-    new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !seen) {
-        seen = true;
-        fetch('assets/globe-land.bin').then(r => r.arrayBuffer()).then(buf => {
-          dots = build(buf); size(); run(true);
-        }).catch(() => { wrap.hidden = true; });
-      } else run(e.isIntersecting);
-    }, { rootMargin: '200px' }).observe(wrap);
+      new IntersectionObserver(([e]) => {
+        if (e.isIntersecting && !seen) {
+          seen = true;
+          Promise.all([load('assets/globe-land.webp'), load('assets/globe-lights.webp')])
+            .then(imgs => { setup(imgs); run(true); })
+            .catch(() => { wrap.hidden = true; });
+        } else run(e.isIntersecting);
+      }, { rootMargin: '200px' }).observe(wrap);
+    }
   }
 
   /* ---------- Reveal on view ---------- */
