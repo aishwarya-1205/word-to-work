@@ -64,15 +64,10 @@
     <!-- HERO -->
     <section class="hero">
       <div class="hero__stage">
-        <!-- Silent story film, streamed by main.js at the quality each connection can sustain.
-             Visitors who prefer less motion, or whose browser cannot stream it, get the poster instead. -->
         <div class="hero__film">
-          <video class="hero__video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"
-            data-poster="assets/hero-poster.webp"
-            data-src="assets/hero/desktop/master.m3u8"
-            data-src-mobile="assets/hero/mobile/master.m3u8"></video>
-          <!-- The film's captions, set as live text over it (sharp at any size) and
-               timed to it by main.js. -->
+          <!-- The story, drawn live by story.js (vector and text, sharp at any size);
+               its captions are timed to the same clock. -->
+          <div class="story" aria-hidden="true"></div>
           <div class="hero__caps" aria-hidden="true">
             <p class="cap"><span>You know exactly what your business needs.</span><em>You just do not know who to trust.</em></p>
             <p class="cap"><span>So you sign with whoever</span><em>sounds the most sure.</em></p>
@@ -345,7 +340,7 @@
 
     <!-- REGIONS -->
     <section class="regions" id="regions">
-      <div class="reveal">
+      <div class="regions__head reveal">
         <h2 class="h2">Built for global markets</h2>
         <p>We work across time zones, overlap with your business hours, and build multilingual interfaces, including right-to-left languages. Every system is designed for the rules where you operate: tax and e-invoicing, payroll, and data protection.</p>
         <dl class="regions__facts">
@@ -426,6 +421,7 @@
     </div>
   </footer>
 
+  <script src="story.js"></script>
   <script src="main.js"></script>
 </body>
 </html>

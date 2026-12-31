@@ -33,135 +33,6 @@
   addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
   matchMedia('(min-width: 961px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
 
-  /* ---------- Hero film ---------- */
-  {
-    const film = $('.hero__video');
-    const toggle = $('.hero__toggle');
-    let wanted = !reduce && !navigator.connection?.saveData; // should it be running?
-    let inView = true;
-    const showStill = () => { film.poster = film.dataset.poster; film.classList.add('is-on'); };
-    const paint = () => {
-      toggle.classList.toggle('is-playing', wanted);
-      toggle.setAttribute('aria-label', wanted ? 'Pause background film' : 'Play background film');
-    };
-    const giveUp = () => { wanted = false; showStill(); paint(); };
-
-    // Adaptive (HLS) streaming: the film is stored at 1080p, 720p, 480p and 360p in
-    // 3-second chunks, and quality follows the visitor's connection, so a slow
-    // network lowers the picture instead of stopping it. Apple browsers stream HLS
-    // natively; everywhere else hls.js (self-hosted, loaded on first play) does it.
-    let attaching = null;
-    const attach = () => attaching || (attaching = new Promise((resolve, reject) => {
-      const src = matchMedia('(min-width: 761px)').matches ? film.dataset.src : film.dataset.srcMobile;
-      const native = film.canPlayType('application/vnd.apple.mpegurl');
-      if (native && navigator.vendor === 'Apple Computer, Inc.') { film.src = src; resolve(); return; }
-      const script = document.createElement('script');
-      script.src = 'assets/vendor/hls.light.min.js';
-      script.onload = () => {
-        const Hls = window.Hls;
-        if (!Hls || !Hls.isSupported()) {
-          if (native) { film.src = src; resolve(); } else reject(new Error('HLS unsupported'));
-          return;
-        }
-        const conn = navigator.connection;
-        const downlink = conn?.downlink; // Mbit/s where the browser reports it (Chrome caps it at 10)
-        const slow = conn?.saveData || /(^|-)2g|3g/.test(conn?.effectiveType || '') || (downlink && downlink < 4);
-        const hls = new Hls({
-          abrEwmaDefaultEstimate: downlink ? downlink * 8e5 : 5e6, // first-chunk guess, bit/s
-          abrEwmaDefaultEstimateMax: 2e7,
-          abrBandWidthUpFactor: 0.85, // step up to sharper chunks sooner (default 0.7)
-          maxBufferLength: 30, // the whole 27 s film once it is flowing
-          // A 3 s chunk that has not arrived within 6 s is abandoned and fetched again
-          // at a lower quality, so a sudden slowdown costs a moment, not a long freeze.
-          fragLoadPolicy: { default: {
-            maxTimeToFirstByteMs: 4000, maxLoadTimeMs: 6000,
-            timeoutRetry: { maxNumRetry: 4, retryDelayMs: 0, maxRetryDelayMs: 0 },
-            errorRetry: { maxNumRetry: 6, retryDelayMs: 1000, maxRetryDelayMs: 8000 },
-          } },
-        });
-        let recovered = false;
-        hls.on(Hls.Events.ERROR, (_, d) => {
-          if (!d.fatal) return; // hls.js retries these itself
-          if (d.type === Hls.ErrorTypes.NETWORK_ERROR) hls.startLoad();
-          else if (d.type === Hls.ErrorTypes.MEDIA_ERROR && !recovered) { recovered = true; hls.recoverMediaError(); }
-          else { hls.destroy(); giveUp(); }
-        });
-        // Start at the sharpest quality the screen can use unless the connection
-        // looks slow; hls.js would otherwise begin low while it measures.
-        hls.on(Hls.Events.MANIFEST_PARSED, (_, d) => { if (!slow) hls.startLevel = d.levels.length - 1; });
-        // The whole film stays buffered and every loop replays it from memory, so a
-        // chunk fetched soft (while the connection was being measured, or during a
-        // dip) would stay soft for good. When the film loops and the connection now
-        // supports better, refetch it at that quality. The first second is black,
-        // so the brief re-buffer is not seen.
-        const got = new Map(); // fragment number -> quality level it was buffered at
-        let upgrading = false, upgrades = 0;
-        hls.on(Hls.Events.FRAG_BUFFERED, (_, d) => {
-          if (d.frag.type !== 'main') return;
-          got.set(d.frag.sn, d.frag.level);
-          if (upgrading) { upgrading = false; hls.loadLevel = -1; } // back to automatic, no flush
-        });
-        film.addEventListener('seeking', () => {
-          if (film.currentTime > 0.5 || upgrading || upgrades >= 3 || !got.size) return; // only the loop back to the start
-          const best = hls.nextAutoLevel;
-          if (![...got.values()].some(l => l < best)) return;
-          upgrades++; upgrading = true; got.clear();
-          hls.currentLevel = best; // flushes the buffer and refetches from here
-        });
-        hls.loadSource(src);
-        hls.attachMedia(film);
-        resolve();
-      };
-      script.onerror = () => reject(new Error('hls.js failed to load'));
-      document.head.append(script);
-    }));
-
-    const sync = () => {
-      if (!wanted || !inView) { film.pause(); return; }
-      attach().then(() => wanted && inView && film.play()).catch(err => {
-        if (err.name === 'AbortError') return; // paused again before it started
-        giveUp(); // autoplay blocked (e.g. low power mode) or the stream is unavailable
-      });
-    };
-    film.muted = true;
-    // Play the film a little slower than it was cut (27 s becomes about 34 s), so the
-    // captions have time to be read. Browsers can reset the rate when a source loads.
-    const SPEED = 0.8;
-    const setSpeed = () => { film.defaultPlaybackRate = SPEED; film.playbackRate = SPEED; };
-    setSpeed();
-    film.addEventListener('loadedmetadata', setSpeed);
-    film.addEventListener('playing', () => film.classList.add('is-on'));
-
-    // Captions. The film's own were burnt in and went soft when scaled; they are
-    // now text over it, faded on the film's clock. Each card: [fade in from,
-    // fully in at, fade out from, gone at], in film seconds, read off the cut.
-    const caps = $$('.cap');
-    const CUES = [[0.53, 1.13, 3.7, 4.13], [4.17, 5.3, 6.5, 7], [7.3, 8.17, 10.57, 11.07], [11.6, 12.27, 13.67, 14.17],
-      [15.07, 15.7, 18.07, 18.53], [19.23, 19.83, 21.33, 21.83], [22.4, 22.9, 23.37, 23.77], [24, 24.63, 26.07, 27]];
-    const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
-    let capRaf = 0;
-    const cue = () => {
-      const still = film.readyState < 2; // poster showing: it is the closing frame, with the brand card
-      const t = film.currentTime;
-      caps.forEach((el, i) => {
-        const [a, b, c, d] = CUES[i];
-        const o = still ? +(i === CUES.length - 1) : Math.min(ease((t - a) / (b - a)), 1 - ease((t - c) / (d - c)));
-        const rise = still || t > c ? 0 : (1 - o) * 10;
-        el.style.opacity = o.toFixed(3);
-        el.style.transform = rise ? `translateY(calc(var(--u) * ${rise.toFixed(2)}))` : '';
-      });
-    };
-    const capLoop = () => { cue(); capRaf = film.paused ? 0 : requestAnimationFrame(capLoop); };
-    film.addEventListener('play', () => { if (!capRaf) capRaf = requestAnimationFrame(capLoop); });
-    ['pause', 'seeked', 'loadeddata', 'emptied'].forEach(ev => film.addEventListener(ev, cue));
-    toggle.addEventListener('click', () => { wanted = !wanted; paint(); sync(); });
-    new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }).observe(film);
-    toggle.hidden = false;
-    if (!wanted) showStill();
-    cue();
-    paint();
-  }
-
   /* ---------- Services deck ----------
      The cards sit in one grid cell; data-p is each card's place in the stack
      (0 = front). Next sends the front card out to the right and round to the
@@ -265,150 +136,188 @@
   }
 
   /* ---------- Globe ----------
-     A night Earth, drawn by a WebGL shader. Two equirectangular textures, built
-     offline: land (Natural Earth 1:50m, public domain) and city lights, splatted
-     from the GeoNames places of 1,000+ people and weighted by population
-     (assets/globe-LICENSE.txt). Each pixel of the disc is turned into a point on
-     the sphere, tilted and spun, and looked up in both. Lights glow cool and soft against
-     a moonlit surface under a faint cerulean haze. Drag to turn it; it pauses off
-     screen, and draws one still frame for reduced motion. */
+     A dotted horizon: the top of a large globe, its land picked out in rows of
+     dots (from a Natural Earth land mask, assets/globe-land.webp), under a
+     cerulean rim of light. Arcs of light fan out from one point in the Atlantic
+     to the continents, and pulses run along them. The globe and its dots are
+     drawn once to an offscreen canvas; only the arcs move. It runs only while on
+     screen, and reduced motion gets a still frame. */
   {
     const wrap = $('.globe');
     const cv = $('.globe__canvas');
-    const gl = cv.getContext('webgl2', { antialias: false, alpha: true, premultipliedAlpha: true });
-    const LEAN = 0.36, TILT = 0.34, SPIN = 0.07; // radians; radians per second
-    let lon = -0.55, vel = -SPIN, last = 0, seen = false, running = false, held = null, ready = false, px = 1, uM, uPx;
+    const g = cv.getContext('2d');
+    const rad = d => d * Math.PI / 180;
+    const LAT0 = rad(-22), LON0 = rad(-20);     // the point of the globe facing us (below the frame)
+    const HUB = [31, -26];
+    const ENDS = [[40.7, -74], [43.7, -79.4], [25.8, -80.2], [19.4, -99.1], [4.7, -74.1], [-23.5, -46.6],
+      [51.5, -0.1], [40.4, -3.7], [52.5, 13.4], [6.5, 3.4], [30, 31.2], [25.2, 55.3], [-1.3, 36.8]];
+    let mask = null, layer = null, W = 0, H = 0, dpr = 1, R = 0, cx = 0, cy = 0;
+    let arcs = [], t0 = 0, running = false, seen = false;
 
-    const VS = `#version 300 es
-      in vec2 a; out vec2 p;
-      void main() { p = a; gl_Position = vec4(a, 0., 1.); }`;
-    const FS = `#version 300 es
-      precision highp float;
-      in vec2 p; out vec4 o;
-      uniform sampler2D uLand, uLights; uniform mat3 uM; uniform float uPx;
-      const float R = .8;
-      const vec3 SKY = vec3(.04, .62, .84);
-      void main() {
-        vec2 q = p / R; float r = length(q), aa = uPx / R * 1.5;
-        float h = max(r - 1., 0.);
-        float glow = exp(-h * 18.) * .16 + exp(-h * 90.) * .12;     // haze beyond the limb
-        vec3 col = SKY * glow; float al = glow;
-        if (r < 1.) {
-          vec3 n = vec3(q, sqrt(1. - r * r));
-          vec3 w = uM * n;
-          vec2 uv = vec2(atan(w.x, w.z) / 6.2831853 + .5, .5 - asin(clamp(w.y, -1., 1.)) / 3.1415927);
-          // pick the derivatives that do not jump at the date line
-          vec2 u2 = vec2(fract(uv.x + .5) - .5, uv.y);
-          vec2 dx = dFdx(uv), dy = dFdy(uv);
-          if (fwidth(uv.x) > fwidth(u2.x)) { dx = dFdx(u2); dy = dFdy(u2); }
-          float land = textureGrad(uLand, uv, dx, dy).r;
-          float shelf = textureGrad(uLand, uv, dx * 20., dy * 20.).r;
-          float city = textureGrad(uLights, uv, dx, dy).r;
-          float halo = textureGrad(uLights, uv, dx * 10., dy * 10.).r;
-          vec3 L = normalize(vec3(-.6, .55, .58));
-          float d = max(dot(n, L), 0.), fres = pow(1. - n.z, 3.);
-          vec3 sea = mix(vec3(.010, .020, .030), vec3(.020, .055, .075), shelf * .9);
-          vec3 base = mix(sea, vec3(.075, .105, .125), land) * (.35 + 1.1 * d);
-          base += (1. - land) * pow(max(dot(n, normalize(L + vec3(0, 0, 1))), 0.), 40.) * vec3(.05, .16, .24);
-          float limb = smoothstep(.0, .3, n.z);
-          base += (vec3(.6, .82, .92) * pow(city, 1.9) * .6 + SKY * halo * .12) * limb;
-          base = mix(base, SKY * .32, fres * .6);
-          base += SKY * pow(1. - n.z, 10.) * .16;                     // thin bright rim
-          float e = smoothstep(1., 1. - aa, r);
-          col = mix(col, base, e); al = mix(al, 1., e);
-        }
-        o = vec4(col, al);
-      }`;
-
-    const matrix = () => { // view -> world: lean in the screen plane, tilt toward us, spin
-      const cl = Math.cos(LEAN), sl = Math.sin(LEAN), ct = Math.cos(TILT), st = Math.sin(TILT), cr = Math.cos(lon), sr = Math.sin(lon);
-      const f = ([x, y, z]) => {
-        [x, y] = [x * cl - y * sl, x * sl + y * cl];
-        [y, z] = [y * ct + z * st, -y * st + z * ct];
-        return [x * cr + z * sr, y, -x * sr + z * cr];
-      };
-      return [...f([1, 0, 0]), ...f([0, 1, 0]), ...f([0, 0, 1])];
+    const unit = (la, lo) => { la = rad(la); lo = rad(lo); return [Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo)]; };
+    const view = ([x, y, z]) => { // turn the world so (LAT0, LON0) faces us, north up
+      const cl = Math.cos(LON0), sl = Math.sin(LON0);
+      const x1 = x * cl - z * sl, z1 = x * sl + z * cl;
+      const c = Math.cos(LAT0), s = Math.sin(LAT0);
+      return [x1, y * c - z1 * s, y * s + z1 * c];
     };
+    const scr = ([x, y]) => [cx + x * R, cy - y * R];
+    const slerp = (a, b, t, w) => {
+      const s = Math.sin(w), k1 = Math.sin((1 - t) * w) / s, k2 = Math.sin(t * w) / s;
+      return [a[0] * k1 + b[0] * k2, a[1] * k1 + b[1] * k2, a[2] * k1 + b[2] * k2];
+    };
+
     const size = () => {
-      const dpr = Math.min(devicePixelRatio || 1, 2), s = Math.round(cv.clientWidth * dpr);
-      if (cv.width !== s) { cv.width = cv.height = s; }
-      px = 2 / s;
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      R = Math.max(W * .6, H * 1.3);
+      cx = W / 2; cy = H * .17 + R;
     };
-    function draw() {
-      if (!ready) return;
-      gl.viewport(0, 0, cv.width, cv.height);
-      gl.uniformMatrix3fv(uM, false, matrix()); gl.uniform1f(uPx, px);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // the globe, rim and dots: drawn once per size
+    function paintLayer() {
+      layer = document.createElement('canvas');
+      layer.width = cv.width; layer.height = cv.height;
+      const l = layer.getContext('2d');
+      l.scale(dpr, dpr);
+      // rim of light: a soft glow hugging the limb, brightest at the crown
+      const rim = l.createLinearGradient(cx - R, 0, cx + R, 0);
+      rim.addColorStop(0, 'rgba(0,101,138,0)'); rim.addColorStop(.3, 'rgba(0,123,167,.55)');
+      rim.addColorStop(.5, 'rgba(10,159,214,.95)'); rim.addColorStop(.7, 'rgba(0,123,167,.55)'); rim.addColorStop(1, 'rgba(0,101,138,0)');
+      l.save(); l.filter = `blur(${Math.round(R * .03)}px)`; l.strokeStyle = rim; l.lineWidth = R * .022;
+      l.beginPath(); l.arc(cx, cy, R, 0, Math.PI * 2); l.stroke(); l.restore();
+      l.save(); l.filter = `blur(${Math.round(R * .09)}px)`; l.globalAlpha = .5; l.strokeStyle = rim; l.lineWidth = R * .05;
+      l.beginPath(); l.arc(cx, cy, R + R * .02, 0, Math.PI * 2); l.stroke(); l.restore();
+      // the body, dark, a little lighter under the rim
+      const body = l.createRadialGradient(cx, cy, R * .82, cx, cy, R);
+      body.addColorStop(0, '#0A0E12'); body.addColorStop(1, '#0F1B23');
+      l.fillStyle = body; l.beginPath(); l.arc(cx, cy, R, 0, Math.PI * 2); l.fill();
+      // rows of dots: land bright, sea a faint grid
+      const step = Math.max(.9, Math.min(1.6, 1500 / R)); // degrees between dots, finer on a bigger globe
+      const land = [], sea = [];
+      for (let la = -84; la <= 84; la += step) {
+        const d = step / Math.cos(rad(la));
+        for (let lo = -180; lo < 180; lo += d) {
+          const [x, y, z] = view(unit(la, lo));
+          if (z <= 0.02) continue;
+          const [sx, sy] = scr([x, y]);
+          if (sy > H + 4 || sx < -4 || sx > W + 4) continue;
+          const mx = Math.floor((lo + 180) / 360 * mask.w) % mask.w, my = Math.min(mask.h - 1, Math.floor((90 - la) / 180 * mask.h));
+          (mask.d[(my * mask.w + mx) * 4] > 127 ? land : sea).push(sx, sy, z);
+        }
+      }
+      const dots = (pts, col, a0, a1, r0) => {
+        for (let k = 0; k < 4; k++) { // four depth bands: dots shrink and fade toward the limb
+          l.fillStyle = `rgba(${col},${a0 + (a1 - a0) * k / 3})`; l.beginPath();
+          for (let i = 0; i < pts.length; i += 3) {
+            const z = pts[i + 2]; if (Math.min(3, z * 4.6 | 0) !== k) continue;
+            const r = r0 * (.45 + .55 * Math.sqrt(z));
+            l.moveTo(pts[i] + r, pts[i + 1]); l.arc(pts[i], pts[i + 1], r, 0, Math.PI * 2);
+          }
+          l.fill();
+        }
+      };
+      const dr = Math.max(.9, Math.min(1.5, R / 700));
+      dots(sea, '120,160,180', .1, .24, dr * .85);
+      dots(land, '150,210,235', .38, .9, dr * 1.15);
+      // a crisp limb line over the glow
+      l.strokeStyle = 'rgba(120,205,240,.5)'; l.lineWidth = 1;
+      l.beginPath(); l.arc(cx, cy, R, Math.PI * 1.08, Math.PI * 1.92); l.stroke();
     }
+
+    function buildArcs() {
+      const a = unit(...HUB);
+      arcs = ENDS.map((e, i) => {
+        const b = unit(...e), w = Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]));
+        const lift = .012 + w * .055, N = 48, pts = [];
+        for (let j = 0; j <= N; j++) {
+          const u = j / N, p = slerp(a, b, u, w), h = 1 + lift * Math.sin(Math.PI * u);
+          const [x, y, z] = view([p[0] * h, p[1] * h, p[2] * h]);
+          pts.push([...scr([x, y]), z > -.02 || Math.hypot(x, y) > 1]);
+        }
+        const [ex, ey, ez] = view(b);
+        return { pts, end: ez > 0 ? scr([ex, ey]) : null, delay: i * .12 + (i % 3) * .05, period: 3.2 + (i * 1.37) % 2.4, phase: (i * .61) % 1 };
+      });
+    }
+
+    const easeOut = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+    function draw(t) {
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, cv.width, cv.height);
+      g.drawImage(layer, 0, 0);
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.lineCap = 'round';
+      const [hx, hy] = arcs[0].pts[0];
+      for (const a of arcs) {
+        const grow = easeOut((t - .3 - a.delay) / 1.6), n = a.pts.length - 1, upto = Math.floor(grow * n);
+        if (upto < 1) continue;
+        // the arc, one stroke: brightest at the hub, fading toward its end
+        const last = a.pts[upto];
+        const lg = g.createLinearGradient(hx, hy, last[0], last[1]);
+        lg.addColorStop(0, 'rgba(110,205,240,.75)'); lg.addColorStop(1, `rgba(10,159,214,${.25 + .1 * (1 - grow)})`);
+        g.strokeStyle = lg; g.lineWidth = 1.2; g.beginPath();
+        let pen = false;
+        for (let j = 0; j <= upto; j++) { const p = a.pts[j]; if (!p[2]) { pen = false; continue; } pen ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); pen = true; }
+        g.stroke();
+        if (grow < 1) continue;
+        // a pulse running out along it
+        const pp = ((t / a.period) + a.phase) % 1, head = pp * 1.25 * n, tail = head - n * .16;
+        if (tail < n) {
+          const j0 = Math.max(0, Math.floor(tail)), j1 = Math.min(n, Math.floor(head));
+          if (j1 > j0) {
+            const pg = g.createLinearGradient(a.pts[j0][0], a.pts[j0][1], a.pts[j1][0], a.pts[j1][1]);
+            pg.addColorStop(0, 'rgba(200,240,255,0)'); pg.addColorStop(1, 'rgba(220,245,255,.95)');
+            g.strokeStyle = pg; g.lineWidth = 2; g.beginPath(); pen = false;
+            for (let j = j0; j <= j1; j++) { const p = a.pts[j]; if (!p[2]) { pen = false; continue; } pen ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); pen = true; }
+            g.stroke();
+          }
+        }
+        // its landing point, which flares as a pulse arrives
+        if (a.end) {
+          const [ex, ey] = a.end, f = Math.max(0, 1 - Math.abs(head - n) / (n * .12));
+          g.fillStyle = `rgba(10,159,214,${.22 + .3 * f})`; g.beginPath(); g.arc(ex, ey, 5 + 5 * f, 0, Math.PI * 2); g.fill();
+          g.fillStyle = `rgba(190,235,250,${.75 + .25 * f})`; g.beginPath(); g.arc(ex, ey, 2.2, 0, Math.PI * 2); g.fill();
+        }
+      }
+      // the hub: a white core in a breathing halo, with a ripple
+      const on = easeOut((t - .1) / .8), br = .5 + .5 * Math.sin(t * 2.2), rp = (t % 2.6) / 2.6;
+      let halo = g.createRadialGradient(hx, hy, 0, hx, hy, 26);
+      halo.addColorStop(0, `rgba(10,159,214,${(.45 + .15 * br) * on})`); halo.addColorStop(1, 'rgba(10,159,214,0)');
+      g.fillStyle = halo; g.beginPath(); g.arc(hx, hy, 26, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = `rgba(120,210,245,${.5 * (1 - rp) * on})`; g.lineWidth = 1.2;
+      g.beginPath(); g.arc(hx, hy, 6 + rp * 22, 0, Math.PI * 2); g.stroke();
+      g.fillStyle = `rgba(255,255,255,${on})`; g.beginPath(); g.arc(hx, hy, 4.2, 0, Math.PI * 2); g.fill();
+    }
+
     function frame(now) {
       if (!running) return;
       requestAnimationFrame(frame);
-      const t = now / 1000, dt = Math.min(0.05, t - (last || t)); last = t;
-      if (!held) { vel += (-SPIN - vel) * Math.min(1, dt * 1.2); lon += vel * dt; }
-      draw();
+      draw((now - t0) / 1000);
     }
     const run = on => {
-      on = on && ready && !reduce;
+      on = on && !!layer;
       if (on === running) return;
-      running = on;
-      if (running) { last = 0; requestAnimationFrame(frame); }
+      running = on && !reduce;
+      if (running) requestAnimationFrame(frame);
     };
-    const setup = imgs => {
-      const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
-      const pr = gl.createProgram();
-      gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS));
-      gl.linkProgram(pr);
-      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw Error('globe shader');
-      gl.useProgram(pr);
-      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
-      imgs.forEach((img, i) => {
-        gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-        gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, img);
-        gl.generateMipmap(gl.TEXTURE_2D);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-        if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8);
-      });
-      gl.uniform1i(gl.getUniformLocation(pr, 'uLand'), 0); gl.uniform1i(gl.getUniformLocation(pr, 'uLights'), 1);
-      uM = gl.getUniformLocation(pr, 'uM'); uPx = gl.getUniformLocation(pr, 'uPx');
-      ready = true; size(); draw();
-      wrap.classList.add('is-ready');
-    };
-    const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+    const setup = () => { size(); paintLayer(); buildArcs(); draw(reduce ? 99 : (performance.now() - t0) / 1000); };
 
-    if (!gl) wrap.hidden = true;
-    else {
-      wrap.addEventListener('pointerdown', e => {
-        held = { x: e.clientX, lon, t: performance.now() };
-        wrap.setPointerCapture(e.pointerId);
-      });
-      wrap.addEventListener('pointermove', e => {
-        if (!held) return;
-        const nl = held.lon - (e.clientX - held.x) * 2.6 / cv.clientWidth, now = performance.now();
-        vel = (nl - lon) / Math.max(0.016, (now - held.t) / 1000); held.t = now;
-        lon = nl;
-        if (!running) draw();
-      });
-      const release = () => { held = null; vel = Math.max(-3, Math.min(3, vel)); };
-      wrap.addEventListener('pointerup', release);
-      wrap.addEventListener('pointercancel', release);
-      addEventListener('resize', () => { if (ready) { size(); draw(); } });
-      cv.addEventListener('webglcontextlost', () => { ready = false; running = false; });
-
-      new IntersectionObserver(([e]) => {
-        if (e.isIntersecting && !seen) {
-          seen = true;
-          Promise.all([load('assets/globe-land.webp'), load('assets/globe-lights.webp')])
-            .then(imgs => { setup(imgs); run(true); })
-            .catch(() => { wrap.hidden = true; });
-        } else run(e.isIntersecting);
-      }, { rootMargin: '200px' }).observe(wrap);
-    }
+    addEventListener('resize', () => { if (!mask) return; const w = cv.clientWidth, h = cv.clientHeight; if (w !== W || h !== H) setup(); });
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !seen) {
+        seen = true;
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas'); c.width = 720; c.height = 360;
+          const x = c.getContext('2d'); x.drawImage(img, 0, 0, 720, 360);
+          mask = { w: 720, h: 360, d: x.getImageData(0, 0, 720, 360).data };
+          t0 = performance.now(); setup(); wrap.classList.add('is-ready'); run(true);
+        };
+        img.onerror = () => { wrap.hidden = true; };
+        img.src = 'assets/globe-land.webp';
+      } else run(e.isIntersecting);
+    }, { rootMargin: '100px' }).observe(wrap);
   }
 
   /* ---------- Reveal on view ---------- */
