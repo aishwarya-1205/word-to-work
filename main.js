@@ -63,10 +63,14 @@
           if (native) { film.src = src; resolve(); } else reject(new Error('HLS unsupported'));
           return;
         }
-        const downlink = navigator.connection?.downlink; // Mbit/s, where the browser reports it
+        const conn = navigator.connection;
+        const downlink = conn?.downlink; // Mbit/s where the browser reports it (Chrome caps it at 10)
+        const slow = conn?.saveData || /(^|-)2g|3g/.test(conn?.effectiveType || '') || (downlink && downlink < 4);
         const hls = new Hls({
           capLevelToPlayerSize: true, // never fetch more pixels than the screen shows
-          abrEwmaDefaultEstimate: downlink ? downlink * 7e5 : 1e6, // first-chunk guess, bit/s
+          abrEwmaDefaultEstimate: downlink ? downlink * 8e5 : 5e6, // first-chunk guess, bit/s
+          abrEwmaDefaultEstimateMax: 2e7,
+          abrBandWidthUpFactor: 0.85, // step up to sharper chunks sooner (default 0.7)
           maxBufferLength: 30, // the whole 27 s film once it is flowing
           // A 3 s chunk that has not arrived within 6 s is abandoned and fetched again
           // at a lower quality, so a sudden slowdown costs a moment, not a long freeze.
@@ -82,6 +86,28 @@
           if (d.type === Hls.ErrorTypes.NETWORK_ERROR) hls.startLoad();
           else if (d.type === Hls.ErrorTypes.MEDIA_ERROR && !recovered) { recovered = true; hls.recoverMediaError(); }
           else { hls.destroy(); giveUp(); }
+        });
+        // Start at the sharpest quality the screen can use unless the connection
+        // looks slow; hls.js would otherwise begin low while it measures.
+        hls.on(Hls.Events.MANIFEST_PARSED, (_, d) => { if (!slow) hls.startLevel = d.levels.length - 1; });
+        // The whole film stays buffered and every loop replays it from memory, so a
+        // chunk fetched soft (while the connection was being measured, or during a
+        // dip) would stay soft for good. When the film loops and the connection now
+        // supports better, refetch it at that quality. The first second is black,
+        // so the brief re-buffer is not seen.
+        const got = new Map(); // fragment number -> quality level it was buffered at
+        let upgrading = false, upgrades = 0;
+        hls.on(Hls.Events.FRAG_BUFFERED, (_, d) => {
+          if (d.frag.type !== 'main') return;
+          got.set(d.frag.sn, d.frag.level);
+          if (upgrading) { upgrading = false; hls.loadLevel = -1; } // back to automatic, no flush
+        });
+        film.addEventListener('seeking', () => {
+          if (film.currentTime > 0.5 || upgrading || upgrades >= 3 || !got.size) return; // only the loop back to the start
+          const best = hls.nextAutoLevel;
+          if (![...got.values()].some(l => l < best)) return;
+          upgrades++; upgrading = true; got.clear();
+          hls.currentLevel = best; // flushes the buffer and refetches from here
         });
         hls.loadSource(src);
         hls.attachMedia(film);
@@ -216,141 +242,123 @@
   }
 
   /* ---------- Globe ----------
-     A dotted Earth: land is a 360x180 bitmap (assets/globe-land.bin, one bit per
-     degree, from Natural Earth). Dots are spaced evenly over the land, turned,
-     tilted and projected each frame; arcs of light travel between unnamed hubs.
-     Drag to turn it. It pauses when off screen. */
+     The globe is built from the WordtoWork mark. Seen from outside, each line of
+     longitude is a lens, the same shape as the four lenses of the W; as the globe
+     turns, each lens swells from a hairline to a full disc and back. The axis
+     leans 24 degrees, the angle of the lenses in the mark (and close to Earth's
+     own 23.4). The palette is the mark's: three ceruleans and one rose lens. Land
+     is a faint layer of fine dots from a 360x180 Natural Earth bitmap
+     (assets/globe-land.bin). Drag to turn it; it pauses when off screen. */
   {
     const wrap = $('.globe');
     const cv = $('.globe__canvas');
     const g = cv.getContext('2d');
-    const TILT = 0.36, SPIN = 0.09; // radians; radians per second
-    const HUBS = [[40.7, -74], [37.8, -122.4], [19.4, -99.1], [-23.5, -46.6], [51.5, -0.1], [48.9, 2.4], [52.5, 13.4],
-      [25.2, 55.3], [24.7, 46.7], [-1.3, 36.8], [6.5, 3.4], [28.6, 77.2], [19.1, 72.9], [1.35, 103.8], [22.3, 114.2],
-      [35.7, 139.7], [-33.9, 151.2], [-37.8, 145], [43.7, -79.4], [-33.9, 18.4]].map(([la, lo]) => [la * Math.PI / 180, lo * Math.PI / 180]);
-    let dots = null, W = 0, R = 0, dpr = 1, rot = 0.6, tilt = TILT, vel = 0, last = 0, seen = false, running = false;
-    let arcs = [], nextArc = 0, held = null;
+    const AXIS = 24 * Math.PI / 180, SPIN = 0.16; // lean of the axis; radians per second
+    // the mark's lenses: colour and opacity, cycled round the globe; rose appears once
+    const INK = [['0,123,167', .5], ['0,123,167', .62], ['10,159,214', .55], ['0,123,167', .5], ['0,123,167', .62], ['10,159,214', .55], ['0,123,167', .5], ['255,45,149', .42]];
+    const N = INK.length;
+    let dots = null, W = 0, R = 0, dpr = 1, rot = 0.4, vel = SPIN, last = 0, seen = false, running = false, held = null;
 
-    const unit = (la, lo) => [Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo)];
-    const view = ([x, y, z]) => { // spin about the pole, then tilt toward the viewer
-      const cr = Math.cos(rot), sr = Math.sin(rot), ct = Math.cos(tilt), st = Math.sin(tilt);
-      const x1 = x * cr + z * sr, z1 = -x * sr + z * cr;
-      return [x1, y * ct - z1 * st, y * st + z1 * ct];
-    };
     const size = () => {
       dpr = Math.min(devicePixelRatio || 1, 2);
       W = cv.clientWidth; cv.width = cv.height = Math.round(W * dpr);
-      R = W * 0.4;
+      R = W * 0.38;
     };
     const build = buf => {
-      const bits = new Uint8Array(buf), out = [], step = 1.55;
+      const bits = new Uint8Array(buf), out = [], step = 1.25;
       const land = (la, lo) => {
         const row = Math.min(179, Math.floor(90 - la)), col = Math.floor(((lo + 180) % 360 + 360) % 360);
         return (bits[row * 45 + (col >> 3)] >> (7 - (col & 7))) & 1;
       };
       for (let la = -84; la <= 84; la += step) {
         const d = step / Math.cos(la * Math.PI / 180);
-        for (let lo = -180; lo < 180; lo += d) if (land(la, lo)) out.push(unit(la * Math.PI / 180, lo * Math.PI / 180));
+        for (let lo = -180; lo < 180; lo += d) if (land(la, lo)) {
+          const a = la * Math.PI / 180, b = lo * Math.PI / 180;
+          out.push(Math.cos(a), Math.sin(a), b);
+        }
       }
-      return out;
-    };
-    const slerp = (a, b, t) => {
-      const w = Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])), s = Math.sin(w) || 1;
-      const k1 = Math.sin((1 - t) * w) / s, k2 = Math.sin(t * w) / s;
-      return [a[0] * k1 + b[0] * k2, a[1] * k1 + b[1] * k2, a[2] * k1 + b[2] * k2];
-    };
-    const spawn = t => {
-      let a, b, w;
-      do { a = HUBS[Math.random() * HUBS.length | 0]; b = HUBS[Math.random() * HUBS.length | 0];
-        w = Math.acos(Math.min(1, unit(...a).reduce((s, v, i) => s + v * unit(...b)[i], 0))); } while (w < 0.6 || w > 2.4);
-      arcs.push({ a: unit(...a), b: unit(...b), w, t0: t, life: 2.2 + w * 0.6 });
+      return new Float32Array(out);
     };
 
-    function draw(t) {
+    function draw() {
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, W, W);
-      const c = W / 2;
-      // atmosphere and body
-      let gr = g.createRadialGradient(c, c, R * 0.9, c, c, R * 1.28);
-      gr.addColorStop(0, 'rgba(10,159,214,.22)'); gr.addColorStop(1, 'rgba(10,159,214,0)');
-      g.fillStyle = gr; g.beginPath(); g.arc(c, c, R * 1.28, 0, 7); g.fill();
-      gr = g.createRadialGradient(c - R * .35, c - R * .4, R * .1, c, c, R);
-      gr.addColorStop(0, '#13202a'); gr.addColorStop(1, '#0a1014');
-      g.fillStyle = gr; g.beginPath(); g.arc(c, c, R, 0, 7); g.fill();
-      g.strokeStyle = 'rgba(10,159,214,.35)'; g.lineWidth = 1; g.stroke();
-      // land dots, grouped into brightness buckets so each bucket is one fill
-      const buckets = Array.from({ length: 7 }, () => []);
-      for (const d of dots) {
-        const [x, y, z] = view(d);
-        const k = z > 0 ? 1 + Math.min(5, Math.floor(z * 6)) : (z > -0.5 ? 0 : -1);
-        if (k >= 0) buckets[k].push(c + x * R, c - y * R, z);
+      g.translate(W / 2, W / 2);
+      g.rotate(AXIS);
+
+      // a dark body so the lenses read as glass over a sphere
+      let gr = g.createRadialGradient(-R * .3, -R * .35, R * .05, 0, 0, R);
+      gr.addColorStop(0, '#111b22'); gr.addColorStop(1, '#090d10');
+      g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill();
+
+      // the lenses: meridian i sits at longitude rot + i*pi/N and projects to an
+      // ellipse R wide by R|sin| across, drawn additively so overlaps brighten
+      g.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < N; i++) {
+        const s = Math.sin(rot + i * Math.PI / N), rx = Math.max(.6, R * Math.abs(s));
+        const [c, a] = INK[i];
+        const lg = g.createLinearGradient(-rx, 0, rx, 0); // light falls from the left, as on the mark
+        lg.addColorStop(0, `rgba(${c},${a * .36})`); lg.addColorStop(.55, `rgba(${c},${a * .17})`); lg.addColorStop(1, `rgba(${c},${a * .05})`);
+        g.fillStyle = lg;
+        g.beginPath(); g.ellipse(0, 0, rx, R, 0, 0, 7); g.fill();
+        // its rim catches the light most when the lens is thin and edge-on
+        g.strokeStyle = `rgba(${c},${.22 + .6 * (1 - Math.abs(s))})`; g.lineWidth = i === N - 1 ? 1.4 : 1;
+        g.stroke();
       }
-      buckets.forEach((pts, k) => {
-        if (!pts.length) return;
-        g.fillStyle = k === 0 ? 'rgba(10,159,214,.07)' : `rgba(${k > 4 ? '120,205,240' : '10,159,214'},${0.3 + k * 0.12})`;
-        const s = k === 0 ? 1.1 : 1.2 + k * 0.14;
-        g.beginPath();
-        for (let i = 0; i < pts.length; i += 3) g.rect(pts[i] - s / 2, pts[i + 1] - s / 2, s, s);
-        g.fill();
-      });
-      // arcs of light between hubs
-      g.lineCap = 'round';
-      arcs = arcs.filter(a => t - a.t0 < a.life);
-      for (const a of arcs) {
-        const p = (t - a.t0) / a.life, head = Math.min(1, p * 1.7), tail = Math.max(0, (p - 0.45) * 1.8);
-        const N = 40, lift = 0.12 + a.w * 0.09;
-        let prev = null;
-        for (let i = 0; i <= N; i++) {
-          const u = tail + (head - tail) * i / N;
-          const q = slerp(a.a, a.b, u), h = 1 + lift * Math.sin(Math.PI * u);
-          const [x, y, z] = view([q[0] * h, q[1] * h, q[2] * h]);
-          const pt = [c + x * R, c - y * R], vis = z > -0.05 || Math.hypot(x, y) > 1;
-          if (prev && vis && prev[2]) {
-            g.strokeStyle = `rgba(80,196,240,${0.25 + 0.75 * i / N})`; g.lineWidth = 1.6;
-            g.beginPath(); g.moveTo(prev[0], prev[1]); g.lineTo(pt[0], pt[1]); g.stroke();
-          }
-          prev = [pt[0], pt[1], vis];
+      g.globalCompositeOperation = 'source-over';
+
+      // land: dark ink dots on the near side, like a map etched into the glass
+      if (dots) {
+        const buckets = [[], [], [], []];
+        for (let i = 0; i < dots.length; i += 3) {
+          const cl = dots[i], lo = dots[i + 2] + rot;
+          const z = cl * Math.cos(lo);
+          if (z <= 0.04) continue;
+          buckets[Math.min(3, z * 4 | 0)].push(cl * Math.sin(lo) * R, -dots[i + 1] * R);
         }
-        // hub pulses: origin as the arc leaves, destination as it lands
-        for (const [end, k] of [[a.a, p], [a.b, head >= 1 ? (p - 1 / 1.7) * 2.2 : -1]]) {
-          if (k < 0 || k > 1) continue;
-          const [x, y, z] = view(end);
-          if (z <= 0) continue;
-          g.strokeStyle = `rgba(120,205,240,${1 - k})`; g.lineWidth = 1.2;
-          g.beginPath(); g.arc(c + x * R, c - y * R, 2 + k * 10, 0, 7); g.stroke();
-          g.fillStyle = '#E8F6FC'; g.beginPath(); g.arc(c + x * R, c - y * R, 1.8, 0, 7); g.fill();
-        }
+        buckets.forEach((pts, k) => {
+          g.fillStyle = `rgba(4,8,11,${.28 + k * .14})`;
+          const sz = 1.1 + k * .22;
+          g.beginPath();
+          for (let j = 0; j < pts.length; j += 2) g.rect(pts[j] - sz / 2, pts[j + 1] - sz / 2, sz, sz);
+          g.fill();
+        });
       }
+
+      // a crisp outline and a highlight on the lit edge
+      g.strokeStyle = 'rgba(191,217,228,.22)'; g.lineWidth = 1;
+      g.beginPath(); g.arc(0, 0, R, 0, 7); g.stroke();
+      g.strokeStyle = 'rgba(232,246,252,.35)'; g.lineWidth = 1.5;
+      g.beginPath(); g.arc(0, 0, R - .5, Math.PI * .95, Math.PI * 1.35); g.stroke();
     }
     function frame(now) {
       if (!running) return;
       requestAnimationFrame(frame);
       const t = now / 1000, dt = Math.min(0.05, t - (last || t)); last = t;
-      if (!held) { vel += (SPIN - vel) * Math.min(1, dt * 1.5); rot += vel * dt; tilt += (TILT - tilt) * Math.min(1, dt * 2); }
-      if (t > nextArc) { spawn(t); nextArc = t + 0.55 + Math.random() * 0.6; }
-      draw(t);
+      if (!held) { vel += (SPIN - vel) * Math.min(1, dt * 1.2); rot += vel * dt; }
+      draw();
     }
     const run = on => {
       if (on === running || !dots) return;
       running = on && !reduce;
-      if (running) { last = 0; requestAnimationFrame(frame); } else draw(performance.now() / 1000);
+      if (running) { last = 0; requestAnimationFrame(frame); } else draw();
     };
 
     wrap.addEventListener('pointerdown', e => {
-      held = { x: e.clientX, y: e.clientY, rot, tilt, t: performance.now() };
+      held = { x: e.clientX, rot, t: performance.now() };
       wrap.setPointerCapture(e.pointerId);
     });
     wrap.addEventListener('pointermove', e => {
       if (!held) return;
-      const k = 2.4 / W, nr = held.rot + (e.clientX - held.x) * k;
-      vel = (nr - rot) / Math.max(0.016, (performance.now() - held.t) / 1000); held.t = performance.now();
-      rot = nr; tilt = Math.max(-0.5, Math.min(1, held.tilt + (e.clientY - held.y) * k));
-      if (!running) draw(performance.now() / 1000);
+      const nr = held.rot + (e.clientX - held.x) * 2.4 / W, now = performance.now();
+      vel = (nr - rot) / Math.max(0.016, (now - held.t) / 1000); held.t = now;
+      rot = nr;
+      if (!running) draw();
     });
     const release = () => { held = null; vel = Math.max(-3, Math.min(3, vel)); };
     wrap.addEventListener('pointerup', release);
     wrap.addEventListener('pointercancel', release);
-    addEventListener('resize', () => { size(); if (dots && !running) draw(performance.now() / 1000); });
+    addEventListener('resize', () => { size(); if (dots && !running) draw(); });
 
     new IntersectionObserver(([e]) => {
       if (e.isIntersecting && !seen) {
