@@ -67,7 +67,6 @@
         const downlink = conn?.downlink; // Mbit/s where the browser reports it (Chrome caps it at 10)
         const slow = conn?.saveData || /(^|-)2g|3g/.test(conn?.effectiveType || '') || (downlink && downlink < 4);
         const hls = new Hls({
-          capLevelToPlayerSize: true, // never fetch more pixels than the screen shows
           abrEwmaDefaultEstimate: downlink ? downlink * 8e5 : 5e6, // first-chunk guess, bit/s
           abrEwmaDefaultEstimateMax: 2e7,
           abrBandWidthUpFactor: 0.85, // step up to sharper chunks sooner (default 0.7)
@@ -132,10 +131,34 @@
     setSpeed();
     film.addEventListener('loadedmetadata', setSpeed);
     film.addEventListener('playing', () => film.classList.add('is-on'));
+
+    // Captions. The film's own were burnt in and went soft when scaled; they are
+    // now text over it, faded on the film's clock. Each card: [fade in from,
+    // fully in at, fade out from, gone at], in film seconds, read off the cut.
+    const caps = $$('.cap');
+    const CUES = [[0.53, 1.13, 3.7, 4.13], [4.17, 5.3, 6.5, 7], [7.3, 8.17, 10.57, 11.07], [11.6, 12.27, 13.67, 14.17],
+      [15.07, 15.7, 18.07, 18.53], [19.23, 19.83, 21.33, 21.83], [22.4, 22.9, 23.37, 23.77], [24, 24.63, 26.07, 27]];
+    const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+    let capRaf = 0;
+    const cue = () => {
+      const still = film.readyState < 2; // poster showing: it is the closing frame, with the brand card
+      const t = film.currentTime;
+      caps.forEach((el, i) => {
+        const [a, b, c, d] = CUES[i];
+        const o = still ? +(i === CUES.length - 1) : Math.min(ease((t - a) / (b - a)), 1 - ease((t - c) / (d - c)));
+        const rise = still || t > c ? 0 : (1 - o) * 10;
+        el.style.opacity = o.toFixed(3);
+        el.style.transform = rise ? `translateY(calc(var(--u) * ${rise.toFixed(2)}))` : '';
+      });
+    };
+    const capLoop = () => { cue(); capRaf = film.paused ? 0 : requestAnimationFrame(capLoop); };
+    film.addEventListener('play', () => { if (!capRaf) capRaf = requestAnimationFrame(capLoop); });
+    ['pause', 'seeked', 'loadeddata', 'emptied'].forEach(ev => film.addEventListener(ev, cue));
     toggle.addEventListener('click', () => { wanted = !wanted; paint(); sync(); });
     new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }).observe(film);
     toggle.hidden = false;
     if (!wanted) showStill();
+    cue();
     paint();
   }
 
@@ -246,8 +269,8 @@
      offline: land (Natural Earth 1:50m, public domain) and city lights, splatted
      from the GeoNames places of 1,000+ people and weighted by population
      (assets/globe-LICENSE.txt). Each pixel of the disc is turned into a point on
-     the sphere, tilted and spun, and looked up in both. Lights glow warm against
-     a moonlit surface under a cerulean haze. Drag to turn it; it pauses off
+     the sphere, tilted and spun, and looked up in both. Lights glow cool and soft against
+     a moonlit surface under a faint cerulean haze. Drag to turn it; it pauses off
      screen, and draws one still frame for reduced motion. */
   {
     const wrap = $('.globe');
@@ -268,7 +291,7 @@
       void main() {
         vec2 q = p / R; float r = length(q), aa = uPx / R * 1.5;
         float h = max(r - 1., 0.);
-        float glow = exp(-h * 12.) * .4 + exp(-h * 60.) * .28;     // haze beyond the limb
+        float glow = exp(-h * 18.) * .16 + exp(-h * 90.) * .12;     // haze beyond the limb
         vec3 col = SKY * glow; float al = glow;
         if (r < 1.) {
           vec3 n = vec3(q, sqrt(1. - r * r));
@@ -288,9 +311,9 @@
           vec3 base = mix(sea, vec3(.075, .105, .125), land) * (.35 + 1.1 * d);
           base += (1. - land) * pow(max(dot(n, normalize(L + vec3(0, 0, 1))), 0.), 40.) * vec3(.05, .16, .24);
           float limb = smoothstep(.0, .3, n.z);
-          base += (vec3(1., .84, .6) * pow(city, 1.5) * 1.25 + vec3(1., .62, .3) * halo * .3) * limb;
-          base = mix(base, SKY * .75, fres * .75);
-          base += SKY * pow(1. - n.z, 8.) * .38;                     // thin bright rim
+          base += (vec3(.6, .82, .92) * pow(city, 1.9) * .6 + SKY * halo * .12) * limb;
+          base = mix(base, SKY * .32, fres * .6);
+          base += SKY * pow(1. - n.z, 10.) * .16;                     // thin bright rim
           float e = smoothstep(1., 1. - aa, r);
           col = mix(col, base, e); al = mix(al, 1., e);
         }

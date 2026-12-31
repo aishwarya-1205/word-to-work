@@ -14,7 +14,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -66,10 +66,24 @@
       <div class="hero__stage">
         <!-- Silent story film, streamed by main.js at the quality each connection can sustain.
              Visitors who prefer less motion, or whose browser cannot stream it, get the poster instead. -->
-        <video class="hero__video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"
-          data-poster="assets/hero-poster.webp"
-          data-src="assets/hero/desktop/master.m3u8"
-          data-src-mobile="assets/hero/mobile/master.m3u8"></video>
+        <div class="hero__film">
+          <video class="hero__video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"
+            data-poster="assets/hero-poster.webp"
+            data-src="assets/hero/desktop/master.m3u8"
+            data-src-mobile="assets/hero/mobile/master.m3u8"></video>
+          <!-- The film's captions, set as live text over it (sharp at any size) and
+               timed to it by main.js. -->
+          <div class="hero__caps" aria-hidden="true">
+            <p class="cap"><span>You know exactly what your business needs.</span><em>You just do not know who to trust.</em></p>
+            <p class="cap"><span>So you sign with whoever</span><em>sounds the most sure.</em></p>
+            <p class="cap"><span>Months pass.</span><em>No demo. No code. No answers.</em></p>
+            <p class="cap"><span>Then they are gone,</span><em>and so is everything you paid for.</em></p>
+            <p class="cap cap--big"><span>That&rsquo;s where <em>we</em> come in.</span></p>
+            <p class="cap"><span>Written terms. A demo every week.</span><em class="rose">Code that is yours.</em></p>
+            <p class="cap"><span>Finally,</span><em class="rose">a partner who shows up.</em></p>
+            <p class="cap cap--brand"><span><svg class="cap__mark"><use href="#mark"/></svg>Word <em>to</em> Work</span><small>From words to work.</small></p>
+          </div>
+        </div>
         <div class="hero__copy">
           <h1 class="hero__title">
             <span class="line"><span>Custom business</span></span>
