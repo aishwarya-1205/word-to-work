@@ -43,7 +43,7 @@
       <a href="#build">Services</a>
       <a href="#pledge">Our terms</a>
       <a href="#process">Process</a>
-      <a href="#regions">Regions</a>
+      <a href="#regions">Global</a>
     </nav>
     <div class="nav__right">
       <a href="#start" class="btn btn--sm">Start a project</a>
@@ -55,7 +55,7 @@
     <a href="#build">Services</a>
     <a href="#pledge">Our terms</a>
     <a href="#process">Process</a>
-    <a href="#regions">Regions</a>
+    <a href="#regions">Global</a>
     <a href="#start">Start a project</a>
   </nav>
 
@@ -117,72 +117,123 @@
         <h2 class="h2">What we build</h2>
         <p>Eight services, each delivered as working software that your company owns.</p>
       </div>
-      <ul class="svc">
-        <li class="svc__row reveal">
-          <h3>Custom ERP</h3>
-          <div class="svc__about">
-            <p>A single system for finance, stock, purchasing and people, built around how your team already works and accessible to every department.</p>
-            <p class="svc__fit"><strong>Suited to you if</strong> stock does not match between the warehouse and accounts, or month-end close takes weeks.</p>
+      <div class="deck" data-deck>
+        <div class="deck__tabs" role="tablist" aria-label="Our services">
+          <button class="deck__tab" type="button" role="tab" id="tab-custom-erp" aria-controls="card-custom-erp" aria-selected="true">
+            <span class="deck__tab-n">01</span><span class="deck__tab-name">Custom ERP</span><i class="deck__bar" aria-hidden="true"></i>
+          </button>
+          <button class="deck__tab" type="button" role="tab" id="tab-custom-crm" aria-controls="card-custom-crm" aria-selected="false" tabindex="-1">
+            <span class="deck__tab-n">02</span><span class="deck__tab-name">Custom CRM</span><i class="deck__bar" aria-hidden="true"></i>
+          </button>
+          <button class="deck__tab" type="button" role="tab" id="tab-websites-and-platforms" aria-controls="card-websites-and-platforms" aria-selected="false" tabindex="-1">
+            <span class="deck__tab-n">03</span><span class="deck__tab-name">Websites and platforms</span><i class="deck__bar" aria-hidden="true"></i>
+          </button>
+          <button class="deck__tab" type="button" role="tab" id="tab-ai-integrated-software" aria-controls="card-ai-integrated-software" aria-selected="false" tabindex="-1">
+            <span class="deck__tab-n">04</span><span class="deck__tab-name">AI-integrated software</span><i class="deck__bar" aria-hidden="true"></i>
+          </button>
+          <button class="deck__tab" type="button" role="tab" id="tab-mobile-apps-and-saas-products" aria-controls="card-mobile-apps-and-saas-products" aria-selected="false" tabindex="-1">
+            <span class="deck__tab-n">05</span><span class="deck__tab-name">Mobile apps and SaaS products</span><i class="deck__bar" aria-hidden="true"></i>
+          </button>
+          <button class="deck__tab" type="button" role="tab" id="tab-automation-systems" aria-controls="card-automation-systems" aria-selected="false" tabindex="-1">
+            <span class="deck__tab-n">06</span><span class="deck__tab-name">Automation systems</span><i class="deck__bar" aria-hidden="true"></i>
+          </button>
+          <button class="deck__tab" type="button" role="tab" id="tab-dashboards-and-analytics" aria-controls="card-dashboards-and-analytics" aria-selected="false" tabindex="-1">
+            <span class="deck__tab-n">07</span><span class="deck__tab-name">Dashboards and analytics</span><i class="deck__bar" aria-hidden="true"></i>
+          </button>
+          <button class="deck__tab" type="button" role="tab" id="tab-project-recovery" aria-controls="card-project-recovery" aria-selected="false" tabindex="-1">
+            <span class="deck__tab-n">08</span><span class="deck__tab-name">Project recovery</span><i class="deck__bar" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="deck__stage">
+          <ol class="deck__cards">
+          <li class="card" id="card-custom-erp" role="tabpanel" aria-labelledby="tab-custom-erp">
+            <div class="card__top">
+              <svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><path d="M17.25 13.5v7.5M13.5 17.25h7.5"/></svg>
+              <span class="card__n" aria-hidden="true">01<small> / 08</small></span>
+            </div>
+            <h3 class="card__title">Custom ERP</h3>
+            <p class="card__about">A single system for finance, stock, purchasing and people, built around how your team already works and accessible to every department.</p>
+            <p class="card__fit"><strong>Suited to you if</strong> stock does not match between the warehouse and accounts, or month-end close takes weeks.</p>
+            <ul class="card__list" aria-label="Custom ERP: what is included"><li>Finance and accounting</li><li>Inventory and purchasing, with barcode intake</li><li>HR and payroll</li><li>Tax-ready reports, including VAT and GST</li></ul>
+          </li>
+          <li class="card" id="card-custom-crm" role="tabpanel" aria-labelledby="tab-custom-crm">
+            <div class="card__top">
+              <svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.6 14.9c1.5.9 2.5 2.5 2.9 5.1"/></svg>
+              <span class="card__n" aria-hidden="true">02<small> / 08</small></span>
+            </div>
+            <h3 class="card__title">Custom CRM</h3>
+            <p class="card__about">One place for every lead, customer and conversation, shaped around how your team sells and follows up.</p>
+            <p class="card__fit"><strong>Suited to you if</strong> leads are scattered across WhatsApp, email and spreadsheets, and follow-ups get missed.</p>
+            <ul class="card__list" aria-label="Custom CRM: what is included"><li>Lead and pipeline tracking</li><li>WhatsApp and email integration</li><li>Quotations and follow-up reminders</li><li>Sales reports by team and branch</li></ul>
+          </li>
+          <li class="card" id="card-websites-and-platforms" role="tabpanel" aria-labelledby="tab-websites-and-platforms">
+            <div class="card__top">
+              <svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M2.5 9h19"/><circle cx="6" cy="6.5" r=".6" fill="currentColor"/><circle cx="8.6" cy="6.5" r=".6" fill="currentColor"/><path d="M7 14.5h6M7 17h10"/></svg>
+              <span class="card__n" aria-hidden="true">03<small> / 08</small></span>
+            </div>
+            <h3 class="card__title">Websites and platforms</h3>
+            <p class="card__about">Fast, multilingual websites and portals, including right-to-left languages such as Arabic, that take bookings and payments and connect to the tools you already use.</p>
+            <p class="card__fit"><strong>Suited to you if</strong> your website looks good but generates few bookings, and enquiries arrive only through WhatsApp.</p>
+            <ul class="card__list" aria-label="Websites and platforms: what is included"><li>Marketing websites</li><li>Booking and payments</li><li>Client portals</li><li>E-commerce</li></ul>
+          </li>
+          <li class="card" id="card-ai-integrated-software" role="tabpanel" aria-labelledby="tab-ai-integrated-software">
+            <div class="card__top">
+              <svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3.5l1.9 5.1 5.1 1.9-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9z"/><path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>
+              <span class="card__n" aria-hidden="true">04<small> / 08</small></span>
+            </div>
+            <h3 class="card__title">AI-integrated software</h3>
+            <p class="card__about">AI built into new or existing software for defined tasks, measured and supervised, using only your data. We begin with a candid assessment of where it will pay off.</p>
+            <p class="card__fit"><strong>Suited to you if</strong> your team spends hours on repetitive reading, sorting or replying.</p>
+            <ul class="card__list" aria-label="AI-integrated software: what is included"><li>AI agents for multi-step tasks</li><li>Assistants that answer from your own documents</li><li>Customer support and WhatsApp chatbots</li><li>Invoice and document reading</li><li>Lead qualification</li></ul>
+          </li>
+          <li class="card" id="card-mobile-apps-and-saas-products" role="tabpanel" aria-labelledby="tab-mobile-apps-and-saas-products">
+            <div class="card__top">
+              <svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.5h3"/></svg>
+              <span class="card__n" aria-hidden="true">05<small> / 08</small></span>
+            </div>
+            <h3 class="card__title">Mobile apps and SaaS products</h3>
+            <p class="card__about">iOS, Android and web applications for your customers or field staff, and first versions of new software products.</p>
+            <p class="card__fit"><strong>Suited to you if</strong> your team works away from a desk, or you have a product idea to put in front of real users.</p>
+            <ul class="card__list" aria-label="Mobile apps and SaaS products: what is included"><li>iOS and Android apps</li><li>Field and delivery staff apps</li><li>SaaS platforms with subscriptions</li><li>First versions (MVPs) for new products</li></ul>
+          </li>
+          <li class="card" id="card-automation-systems" role="tabpanel" aria-labelledby="tab-automation-systems">
+            <div class="card__top">
+              <svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 13.5A7.8 7.8 0 0 1 5.4 16.4M4.4 10.5A7.8 7.8 0 0 1 18.6 7.6"/><path d="M19 3.4v4.4h-4.4M5 20.6v-4.4h4.4"/></svg>
+              <span class="card__n" aria-hidden="true">06<small> / 08</small></span>
+            </div>
+            <h3 class="card__title">Automation systems</h3>
+            <p class="card__about">Software that moves data between your tools and routes approvals, so staff no longer enter the same information twice.</p>
+            <p class="card__fit"><strong>Suited to you if</strong> staff retype the same data into several systems every day.</p>
+            <ul class="card__list" aria-label="Automation systems: what is included"><li>Workflow and approval routing</li><li>Data sync between systems</li><li>Audit logs and failure alerts</li><li>API integrations</li></ul>
+          </li>
+          <li class="card" id="card-dashboards-and-analytics" role="tabpanel" aria-labelledby="tab-dashboards-and-analytics">
+            <div class="card__top">
+              <svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3.5v17h17"/><path d="M7.5 15.5l3.8-4.2 3 2.8 5.2-6.1"/></svg>
+              <span class="card__n" aria-hidden="true">07<small> / 08</small></span>
+            </div>
+            <h3 class="card__title">Dashboards and analytics</h3>
+            <p class="card__about">Live reporting that brings figures from your separate systems together, so decisions rest on current numbers.</p>
+            <p class="card__fit"><strong>Suited to you if</strong> reports are assembled by hand, or you cannot see which branch or product is profitable.</p>
+            <ul class="card__list" aria-label="Dashboards and analytics: what is included"><li>Live KPI dashboards</li><li>Profitability by branch and product</li><li>Scheduled reports</li><li>Sales and stock forecasting</li></ul>
+          </li>
+          <li class="card" id="card-project-recovery" role="tabpanel" aria-labelledby="tab-project-recovery">
+            <div class="card__top">
+              <svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.75"/><circle cx="12" cy="12" r="3.6"/><path d="M5.8 5.8l3.7 3.7M14.5 14.5l3.7 3.7M18.2 5.8l-3.7 3.7M9.5 14.5l-3.7 3.7"/></svg>
+              <span class="card__n" aria-hidden="true">08<small> / 08</small></span>
+            </div>
+            <h3 class="card__title">Project recovery</h3>
+            <p class="card__about">We take over stalled or abandoned software: establish what exists, recover your access, and give you a priced plan to finish or rebuild.</p>
+            <p class="card__fit"><strong>Suited to you if</strong> a previous supplier has left, or no one is certain where the code is held.</p>
+            <ul class="card__list" aria-label="Project recovery: what is included"><li>Written technical audit</li><li>Recovery of code, accounts and domains</li><li>Stabilisation and completion</li></ul>
+          </li>
+          </ol>
+          <div class="deck__controls">
+            <button class="deck__btn" type="button" data-deck-prev aria-label="Previous service"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg></button>
+            <span class="deck__count" aria-hidden="true"><b data-deck-now>01</b> / 08</span>
+            <button class="deck__btn" type="button" data-deck-next aria-label="Next service"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
           </div>
-          <ul class="svc__list" aria-label="Custom ERP: what is included"><li>Finance and accounting</li><li>Inventory and purchasing, with barcode intake</li><li>HR and payroll</li><li>Tax-ready reports, including VAT and GST</li></ul>
-        </li>
-        <li class="svc__row reveal">
-          <h3>Custom CRM</h3>
-          <div class="svc__about">
-            <p>One place for every lead, customer and conversation, shaped around how your team sells and follows up.</p>
-            <p class="svc__fit"><strong>Suited to you if</strong> leads are scattered across WhatsApp, email and spreadsheets, and follow-ups get missed.</p>
-          </div>
-          <ul class="svc__list" aria-label="Custom CRM: what is included"><li>Lead and pipeline tracking</li><li>WhatsApp and email integration</li><li>Quotations and follow-up reminders</li><li>Sales reports by team and branch</li></ul>
-        </li>
-        <li class="svc__row reveal">
-          <h3>Websites and platforms</h3>
-          <div class="svc__about">
-            <p>Fast, multilingual websites and portals, including right-to-left languages such as Arabic, that take bookings and payments and connect to the tools you already use.</p>
-            <p class="svc__fit"><strong>Suited to you if</strong> your website looks good but generates few bookings, and enquiries arrive only through WhatsApp.</p>
-          </div>
-          <ul class="svc__list" aria-label="Websites and platforms: what is included"><li>Marketing websites</li><li>Booking and payments</li><li>Client portals</li><li>E-commerce</li></ul>
-        </li>
-        <li class="svc__row reveal">
-          <h3>AI-integrated software</h3>
-          <div class="svc__about">
-            <p>AI built into new or existing software for defined tasks, measured and supervised, using only your data. We begin with a candid assessment of where it will pay off.</p>
-            <p class="svc__fit"><strong>Suited to you if</strong> your team spends hours on repetitive reading, sorting or replying.</p>
-          </div>
-          <ul class="svc__list" aria-label="AI-integrated software: what is included"><li>AI agents for multi-step tasks</li><li>Assistants that answer from your own documents</li><li>Customer support and WhatsApp chatbots</li><li>Invoice and document reading</li><li>Lead qualification</li></ul>
-        </li>
-        <li class="svc__row reveal">
-          <h3>Mobile apps and SaaS products</h3>
-          <div class="svc__about">
-            <p>iOS, Android and web applications for your customers or field staff, and first versions of new software products.</p>
-            <p class="svc__fit"><strong>Suited to you if</strong> your team works away from a desk, or you have a product idea to put in front of real users.</p>
-          </div>
-          <ul class="svc__list" aria-label="Mobile apps and SaaS products: what is included"><li>iOS and Android apps</li><li>Field and delivery staff apps</li><li>SaaS platforms with subscriptions</li><li>First versions (MVPs) for new products</li></ul>
-        </li>
-        <li class="svc__row reveal">
-          <h3>Automation systems</h3>
-          <div class="svc__about">
-            <p>Software that moves data between your tools and routes approvals, so staff no longer enter the same information twice.</p>
-            <p class="svc__fit"><strong>Suited to you if</strong> staff retype the same data into several systems every day.</p>
-          </div>
-          <ul class="svc__list" aria-label="Automation systems: what is included"><li>Workflow and approval routing</li><li>Data sync between systems</li><li>Audit logs and failure alerts</li><li>API integrations</li></ul>
-        </li>
-        <li class="svc__row reveal">
-          <h3>Dashboards and analytics</h3>
-          <div class="svc__about">
-            <p>Live reporting that brings figures from your separate systems together, so decisions rest on current numbers.</p>
-            <p class="svc__fit"><strong>Suited to you if</strong> reports are assembled by hand, or you cannot see which branch or product is profitable.</p>
-          </div>
-          <ul class="svc__list" aria-label="Dashboards and analytics: what is included"><li>Live KPI dashboards</li><li>Profitability by branch and product</li><li>Scheduled reports</li><li>Sales and stock forecasting</li></ul>
-        </li>
-        <li class="svc__row reveal">
-          <h3>Project recovery</h3>
-          <div class="svc__about">
-            <p>We take over stalled or abandoned software: establish what exists, recover your access, and give you a priced plan to finish or rebuild.</p>
-            <p class="svc__fit"><strong>Suited to you if</strong> a previous supplier has left, or no one is certain where the code is held.</p>
-          </div>
-          <ul class="svc__list" aria-label="Project recovery: what is included"><li>Written technical audit</li><li>Recovery of code, accounts and domains</li><li>Stabilisation and completion</li></ul>
-        </li>
-      </ul>
+        </div>
+      </div>
     </section>
 
     <!-- PLEDGE / LEDGER -->
@@ -283,14 +334,15 @@
       <div class="reveal">
         <h2 class="h2">Built for global markets</h2>
         <p>We work across time zones, overlap with your business hours, and build multilingual interfaces, including right-to-left languages. Every system is designed for the rules where you operate: tax and e-invoicing, payroll, and data protection.</p>
+        <dl class="regions__facts">
+          <div><dt>Hours</dt><dd>Overlap with yours</dd></div>
+          <div><dt>Languages</dt><dd>Multilingual, RTL-ready</dd></div>
+          <div><dt>Compliance</dt><dd>Local tax and data rules</dd></div>
+        </dl>
       </div>
-      <ul class="cities reveal">
-        <li><span class="cities__name">New York</span><span class="cities__c">North America</span><time data-clock="America/New_York">--:--</time></li>
-        <li><span class="cities__name">London</span><span class="cities__c">Europe</span><time data-clock="Europe/London">--:--</time></li>
-        <li><span class="cities__name">Dubai</span><span class="cities__c">Middle East</span><time data-clock="Asia/Dubai">--:--</time></li>
-        <li><span class="cities__name">Singapore</span><span class="cities__c">Asia</span><time data-clock="Asia/Singapore">--:--</time></li>
-        <li><span class="cities__name">Sydney</span><span class="cities__c">Australia</span><time data-clock="Australia/Sydney">--:--</time></li>
-      </ul>
+      <div class="globe reveal" aria-hidden="true">
+        <canvas class="globe__canvas"></canvas>
+      </div>
     </section>
 
     <!-- CTA -->
@@ -338,7 +390,7 @@
         <a href="#build">Services</a>
         <a href="#pledge">Our terms</a>
         <a href="#process">Process</a>
-        <a href="#regions">Regions</a>
+        <a href="#regions">Global</a>
       </div>
       <div>
         <h2>Contact</h2>
