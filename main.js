@@ -26,19 +26,6 @@
 
   $('[data-year]').textContent = new Date().getFullYear();
 
-  /* ---------- Theme ----------
-     The head script has already set data-theme. The button flips it and saves
-     the choice; until someone chooses, the page follows the device. */
-  {
-    const root = document.documentElement, btn = $('.theme');
-    const isDark = () => root.dataset.theme === 'dark';
-    const store = v => { try { if (v) localStorage.setItem('w2w-theme', v); return localStorage.getItem('w2w-theme'); } catch (e) { return null; } };
-    const set = v => { root.dataset.theme = v; btn.textContent = isDark() ? 'Light' : 'Dark'; btn.setAttribute('aria-label', `Switch to ${isDark() ? 'light' : 'dark'} mode`); };
-    btn.addEventListener('click', () => { const v = isDark() ? 'light' : 'dark'; store(v); set(v); });
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => { if (!store()) set(e.matches ? 'dark' : 'light'); });
-    set(root.dataset.theme);
-  }
-
   /* ---------- The demo: a working stock book ---------- */
   {
     const START = [

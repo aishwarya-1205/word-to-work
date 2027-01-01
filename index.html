@@ -8,16 +8,9 @@
   <meta property="og:title" content="WordtoWork Tech Lab | We love problems." />
   <meta property="og:description" content="Custom software and AI for manufacturing, trading and growing businesses. Delivered on written terms, with the code in your name." />
   <meta property="og:image" content="assets/og-neon.png" />
-  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="theme-color" content="#121315" />
   <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml" />
-  <script>
-    /* before first paint: the saved theme, or the device's own */
-    (r => {
-      r.classList.add('js', 'is-loading');
-      let t; try { t = localStorage.getItem('w2w-theme'); } catch (e) {}
-      r.dataset.theme = t === 'dark' || t === 'light' ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    })(document.documentElement);
-  </script>
+  <script>document.documentElement.classList.add('js', 'is-loading');</script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -60,7 +53,6 @@
         <a href="#contact">Start a project</a>
       </div>
     </nav>
-    <button class="theme" type="button">Dark</button>
   </header>
 
   <main id="main">
