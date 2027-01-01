@@ -116,6 +116,20 @@ h1, h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
 .promise > div { padding: 22px var(--pad) 26px; }
 .promise > div + div { border-left: 1px solid var(--line); }
 .promise dt { color: var(--text-2); font-size: 15px; }
+/* ---------- What we build, on the home page ---------- */
+.offers { padding-bottom: var(--gap); }
+.offers__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.offer { position: relative; display: flex; flex-direction: column; min-height: 230px; padding: clamp(22px, 2.4vw, 34px); background: var(--wall); color: #fff; text-decoration: none; transition: background .25s; }
+.offer:nth-child(2) { background: #10294D; }
+.offer:nth-child(3) { background: #0B1F3F; }
+.offer:hover { background: #FF2D95; }
+.offer h3 { margin: 0 0 12px; font-size: clamp(1.5rem, 2.2vw, 2.3rem); font-weight: 500; line-height: 1.08; letter-spacing: -.03em; }
+.offer p { margin-bottom: 28px; color: #E3ECF7; line-height: 1.45; }
+.offer:hover p { color: #fff; }
+.offer span { margin-top: auto; font-size: 26px; line-height: 1; transition: transform .25s var(--ease); }
+.offer:hover span { transform: translateX(6px); }
+.offers__also { margin-top: 20px; color: var(--text-2); }
+.offers__also a { color: var(--text); }
 .promise dd { margin: 4px 0 0; font-size: clamp(1.1rem, 1.5vw, 1.5rem); font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }
 .film .film__pause { position: absolute; left: var(--pad); bottom: 8px; margin: 0; padding: 6px 0; font-size: 15px; color: #DCE7F5; }
 :is(.film, .demo, .contact, .wont) :focus-visible { outline-color: #fff; }
@@ -407,6 +421,8 @@ h1, h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
 }
 @media (max-width: 760px) {
   .promise > div { padding: 16px var(--pad) 18px; }
+  .offers__list { grid-template-columns: minmax(0, 1fr); }
+  .offer { min-height: 0; }
   .film__copy .film__link { margin-left: 18px; padding: 12px 0; }
   .nav { gap: 18px; }
   .app { grid-template-columns: minmax(0, 1fr); margin-inline: calc(-1 * var(--pad)); }

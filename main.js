@@ -100,6 +100,9 @@
      Without JavaScript they still work as a plain accordion. */
   if ($('.svc')) {
     const items = $$('.svc'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // /services/#ai and the like open that service (the home page's cards link here)
+    const asked = location.hash && items.find(d => '#' + d.id === location.hash);
+    if (asked) items.forEach(d => { d.open = d === asked; });
     const EASE = 'cubic-bezier(.2, .8, .2, 1)', h = d => d.getBoundingClientRect().height;
     const run = (d, from, to, done) => {
       if (d._a) d._a.cancel();
