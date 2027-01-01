@@ -144,6 +144,13 @@
     lines.forEach(l => io.observe(l));
   }
 
+  /* ---------- Tagline: the circle is drawn round "problems" when it comes into view ---------- */
+  {
+    const love = $('.love');
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { love.classList.add('in'); io.disconnect(); } }, { threshold: .45 });
+    io.observe(love);
+  }
+
   /* ---------- Menu on small screens ---------- */
   {
     const btn = $('.menu'), links = $('.links');
