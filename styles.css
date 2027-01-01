@@ -328,7 +328,7 @@ h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
 
 .footer { display: flex; flex-wrap: wrap; gap: 14px 40px; align-items: baseline; padding: clamp(40px, 5vw, 80px) var(--pad) 28px; color: var(--text-2); }
 .footer__line { flex-basis: 100%; margin-bottom: 30px; font-size: clamp(2.6rem, 8.6vw, 10rem); font-weight: 500; line-height: .95; letter-spacing: -.055em; color: var(--text); }
-.footer nav, .footer p { display: flex; flex-wrap: wrap; gap: 6px 22px; } .footer p { gap: 6px 22px; } .footer p span { margin: 0 -18px; }
+.footer nav, .footer p { display: flex; flex-wrap: wrap; gap: 6px 22px; }
 .footer .footer__line { display: block; }
 .footer > :last-child { margin-left: auto; }
 
