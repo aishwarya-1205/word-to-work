@@ -111,8 +111,29 @@
       const a = d._a = d.animate({ height: [`${from}px`, `${to}px`] }, { duration: still ? 0 : 520, easing: EASE });
       a.onfinish = () => { d._a = null; d.style.overflow = ''; if (done) done(); };
     };
+    // Closing a service above the one clicked would pull it up the page, so the
+    // clicked title is held where it was while the heights ease. When it has
+    // opened, the page scrolls just enough to show the rest, never past the title.
+    let pinRaf = 0;
+    const stopPin = () => cancelAnimationFrame(pinRaf);
+    addEventListener('wheel', stopPin, { passive: true }); addEventListener('touchstart', stopPin, { passive: true });
+    const jump = dy => scrollBy({ top: dy, behavior: 'instant' });
+    const pin = d => {
+      const s = d.querySelector('summary'), y0 = s.getBoundingClientRect().top, end = performance.now() + (still ? 0 : 560);
+      stopPin();
+      const step = () => {
+        const dy = s.getBoundingClientRect().top - y0;
+        if (Math.abs(dy) > .5) jump(dy);
+        if (performance.now() < end) { pinRaf = requestAnimationFrame(step); return; }
+        const r = d.getBoundingClientRect(), nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav')) || 60;
+        const over = r.bottom + 24 - innerHeight, room = s.getBoundingClientRect().top - nav - 16;
+        if (over > 0 && room > 0) scrollBy({ top: Math.min(over, room), behavior: still ? 'instant' : 'smooth' });
+      };
+      pinRaf = requestAnimationFrame(step);
+    };
     const open = d => {
       items.forEach(o => { if (o !== d && o.open && !o.classList.contains('is-closing')) close(o); });
+      pin(d);
       const from = h(d);
       if (d._a) d._a.cancel();
       if (d._f) { d._f.cancel(); d._f = null; }

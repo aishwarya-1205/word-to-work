@@ -254,7 +254,7 @@ h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
 
 /* ---------- Label on the left, content on the right ---------- */
 .split { display: grid; grid-template-columns: 1fr 3fr; gap: 24px clamp(12px, 1.4vw, 20px); padding: var(--gap) var(--pad) 0; }
-.svc { border-top: 1px solid var(--line); }
+.svc { border-top: 1px solid var(--line); overflow-anchor: none; }
 .svc:last-of-type { border-bottom: 1px solid var(--line); }
 .svc summary { display: flex; justify-content: space-between; align-items: center; padding: 17px 0; font-size: clamp(1.7rem, 3.5vw, 3.7rem); line-height: 1.06; letter-spacing: -.035em; font-weight: 500; cursor: pointer; list-style: none; }
 .svc summary::-webkit-details-marker { display: none; }
@@ -295,8 +295,7 @@ h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
 .love a:hover { background: #FF3D94; }
 .love :focus-visible { outline-color: #15171A; }
 @media (prefers-reduced-motion: reduce) { .js .love__word path { opacity: 1; stroke-dashoffset: 0; } }
-.love + .contact { margin-top: 0; }
-.regions + .love { margin-top: 0; }
+.regions + .contact { margin-top: 0; }
 
 .contact { grid-template-columns: 1fr 1.35fr; gap: 40px clamp(28px, 5vw, 90px); margin-top: var(--gap); padding-block: clamp(64px, 8vw, 120px); background: var(--wall); color: #fff; }
 .contact p { margin-top: 20px; max-width: 32em; }
