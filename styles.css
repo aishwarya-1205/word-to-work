@@ -327,6 +327,18 @@ h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
 .start__form .is-invalid { border: 2px solid var(--low); }
 .start__form :is(.cover, .start__note, .privacy) { margin: 0; }
 .start__form .cover { margin-top: 10px; }
+/* Enquiry sent: a small card, with confetti from main.js */
+.sent { position: fixed; left: 50%; bottom: 28px; z-index: 60; display: flex; align-items: center; gap: 16px; width: max-content; max-width: calc(100vw - 32px); padding: 16px 14px 16px 18px; background: #fff; color: #15171A; box-shadow: 0 24px 60px rgba(0, 0, 0, .45); opacity: 0; transform: translate(-50%, 24px) scale(.96); transition: opacity .35s var(--ease), transform .5s var(--ease); }
+.sent.is-in { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.sent b { display: block; font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
+.sent b + span { display: block; color: #4A4F57; font-size: 15px; }
+.sent__tick { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 50%; background: #FF2D95; }
+.sent__tick svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 22; stroke-dashoffset: 22; }
+.sent.is-in .sent__tick svg { stroke-dashoffset: 0; transition: stroke-dashoffset .5s .25s var(--ease); }
+.sent__x { align-self: flex-start; margin: -6px 0 0 4px; padding: 4px 8px; border: 0; background: none; color: #868D95; font-size: 24px; line-height: 1; cursor: pointer; }
+.sent__x:hover { color: #15171A; }
+.confetti { position: fixed; z-index: 61; width: 8px; height: 12px; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .sent, .sent.is-in .sent__tick svg { transition: none; } }
 .privacy { font-size: 15px; color: var(--text-2); }
 .cover { color: var(--text-2); font-size: 16px; }
 .btn { justify-self: start; min-height: 50px; padding: 0 34px; background: var(--blue); color: #fff; font-weight: 500; }

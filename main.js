@@ -504,6 +504,39 @@
      opens with the message ready, so no enquiry is lost. */
   const form = $('.start__form');
   if (form) {
+  // a small card and a burst of confetti once an enquiry has gone through
+  const celebrate = () => {
+    $('.sent')?.remove();
+    const card = document.createElement('div');
+    card.className = 'sent'; card.setAttribute('role', 'status');
+    card.innerHTML = '<span class="sent__tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'
+      + '<span><b>Enquiry sent!</b><span>One of the founders will reply within 72 hours.</span></span>'
+      + '<button class="sent__x" type="button" aria-label="Close">&times;</button>';
+    document.body.append(card);
+    let timer;
+    const close = () => { clearTimeout(timer); card.classList.remove('is-in'); setTimeout(() => card.remove(), 400); };
+    $('.sent__x', card).addEventListener('click', close);
+    timer = setTimeout(close, 6000);
+    requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add('is-in')));
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate) return;
+    const r = card.getBoundingClientRect(), x0 = r.left + r.width / 2, y0 = r.top + 10;
+    const COLOURS = ['#FF2D95', '#FF5CAD', '#1B5FB4', '#0A9FD6', '#FFFFFF'];
+    for (let i = 0; i < 36; i++) {
+      const bit = document.createElement('i');
+      bit.className = 'confetti';
+      bit.style.background = COLOURS[i % COLOURS.length];
+      bit.style.left = x0 + 'px'; bit.style.top = y0 + 'px';
+      document.body.append(bit);
+      const a = -Math.PI / 2 + (Math.random() - .5) * 2.2, v = 160 + Math.random() * 220;
+      const dx = Math.cos(a) * v, dy = Math.sin(a) * v, spin = (Math.random() - .5) * 900;
+      bit.animate([
+        { transform: 'translate(-50%, -50%) rotate(0deg)', opacity: 1 },
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(${spin / 2}deg)`, opacity: 1, offset: .45 },
+        { transform: `translate(calc(-50% + ${dx * 1.35}px), calc(-50% + ${dy + 260}px)) rotate(${spin}deg)`, opacity: 0 }
+      ], { duration: 1500 + Math.random() * 700, easing: 'cubic-bezier(.2, .7, .4, 1)', delay: 120 }).onfinish = () => bit.remove();
+    }
+  };
+
   // carried over from "Ask for a walkthrough" or "Something else?" on another page
   {
     let want = null, words = null;
@@ -529,7 +562,7 @@
     };
     const key = form.dataset.key, btn = $('button[type="submit"]', form);
     if (!key) return byMail('');
-    const done = () => { form.reset(); $('.cover', form).hidden = true; note.textContent = 'Thank you. Your enquiry has reached us, and one of the founders will reply within 72 hours.'; };
+    const done = () => { form.reset(); $('.cover', form).hidden = true; note.textContent = 'Thank you. Your enquiry has reached us, and one of the founders will reply within 72 hours.'; celebrate(); };
     if (form.botcheck.checked) return done();  // a bot filled the hidden box: pretend, send nothing
     btn.disabled = true; btn.textContent = 'Sending…'; note.textContent = '';
     fetch('https://api.web3forms.com/submit', {
