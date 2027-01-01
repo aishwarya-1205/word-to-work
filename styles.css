@@ -66,6 +66,13 @@ h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
 .film__copy p { margin-top: 24px; max-width: 29em; font-size: clamp(1.1rem, 1.35vw, 1.35rem); line-height: 1.4; }
 .film__copy a { display: inline-block; margin-top: 28px; padding: 15px 28px; background: #fff; color: #15171A; font-weight: 500; font-size: 18px; text-decoration: none; }
 .film__copy a:hover { background: #B6F03C; }
+.film__copy .film__link { margin-left: 24px; padding: 15px 0; background: none; color: #fff; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+.film__copy .film__link:hover { background: none; color: #B6F03C; }
+.promise { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+.promise > div { padding: 22px var(--pad) 26px; }
+.promise > div + div { border-left: 1px solid var(--line); }
+.promise dt { color: var(--text-2); font-size: 15px; }
+.promise dd { margin: 4px 0 0; font-size: clamp(1.1rem, 1.5vw, 1.5rem); font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }
 .film__cap { position: absolute; left: var(--pad); bottom: 52px; width: 44%; font-size: clamp(1.25rem, 2vw, 2.2rem); line-height: 1.18; letter-spacing: -.025em; }
 .film .film__pause { position: absolute; left: var(--pad); bottom: 8px; margin: 0; padding: 6px 0; font-size: 15px; color: #DCE7F5; }
 :is(.film, .demo, .contact) :focus-visible { outline-color: #fff; }
@@ -243,6 +250,9 @@ h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
 
 /* ---------- Smaller screens ---------- */
 @media (max-width: 999px) {
+  .promise { grid-template-columns: 1fr 1fr; }
+  .promise > div:nth-child(3) { border-left: 0; }
+  .promise > div:nth-child(n+3) { border-top: 1px solid var(--line); }
   .film { height: auto; min-height: 0; padding-bottom: calc(min(100vw, 720px) + 84px); }
   .film__copy { width: auto; padding: 30px var(--pad) 0; }
   .film h1 { font-size: clamp(2.35rem, 7.4vw, 4.2rem); }
@@ -261,6 +271,8 @@ h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
   .demo__intro { max-width: 34em; }
 }
 @media (max-width: 760px) {
+  .promise > div { padding: 16px var(--pad) 18px; }
+  .film__copy .film__link { margin-left: 18px; padding: 12px 0; }
   .nav { gap: 18px; }
   .theme { font-size: 16px; }
   .app { grid-template-columns: minmax(0, 1fr); margin-inline: calc(-1 * var(--pad)); }
