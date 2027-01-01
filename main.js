@@ -374,11 +374,13 @@
      No thanks is remembered. */
   {
     const host = location.hostname;
-    const pref = ((navigator.languages && navigator.languages[0]) || navigator.language || 'en').toLowerCase();
+    // ?translate=fr previews the card in that language, whatever the browser is set to
+    const force = (new URLSearchParams(location.search).get('translate') || '').toLowerCase();
+    const pref = force || ((navigator.languages && navigator.languages[0]) || navigator.language || 'en').toLowerCase();
     const base = pref.split('-')[0];
     let said = null; try { said = localStorage.getItem('w2w-translate'); } catch (e) {}
     const local = !host || host === 'localhost' || /^[\d.]+$/.test(host);
-    if (base !== 'en' && said !== 'no' && !local && !host.endsWith('.translate.goog')) {
+    if (base !== 'en' && (force || (said !== 'no' && !local)) && !host.endsWith('.translate.goog')) {
       // Google's codes: Chinese by script, Hebrew and Filipino by their older codes
       const tl = base === 'zh' ? (/-(tw|hk|mo|hant)/.test(pref) ? 'zh-TW' : 'zh-CN') : base === 'he' ? 'iw' : base === 'fil' ? 'tl' : base;
       let name = base;
