@@ -42,8 +42,8 @@
   /* ---------- The demo: a working stock book ---------- */
   {
     const START = [
-      ['Gear oil, 20 L', 14, 64, 8], ['Hydraulic oil, 20 L', 9, 58, 8], ['Grease, 18 kg', 5, 72, 4],
-      ['Engine oil, 5 L', 22, 24, 10], ['Cutting fluid, 20 L', 6, 81, 6], ['Coolant, 5 L', 17, 21, 8],
+      ['Oil, 20 L', 14, 64, 8], ['Lubricant, 20 L', 9, 58, 8], ['Grease, 18 kg', 5, 72, 4],
+      ['Oil, 5 L', 22, 24, 10], ['Industrial fluid, 20 L', 6, 81, 6], ['Coolant, 5 L', 17, 21, 8],
     ];
     const rows = $('[data-rows]'), log = $('[data-log]');
     const money = n => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
