@@ -264,7 +264,8 @@ h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
 .split { display: grid; grid-template-columns: 1fr 3fr; gap: 24px clamp(12px, 1.4vw, 20px); padding: var(--gap) var(--pad) 0; }
 /* ---------- What clients say ---------- */
 .voices { padding-bottom: var(--gap); }
-.voices__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 32px clamp(20px, 2.4vw, 40px); }
+.voices__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 3.4vw, 52px) clamp(20px, 2.4vw, 40px); }
+@media (max-width: 640px) { .voices__list { grid-template-columns: minmax(0, 1fr); } }
 .voices figure { display: flex; flex-direction: column; margin: 0; padding-top: 20px; border-top: 1px solid var(--line); }
 .voices figure::before { content: '\201C'; height: .5em; margin-bottom: 14px; color: #FF2D95; font-size: 72px; font-weight: 600; line-height: 1; }
 .voices blockquote { margin: 0; }
