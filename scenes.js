@@ -275,33 +275,65 @@
     new ResizeObserver(() => s.paint()).observe(film);
   }
 
-  /* ---------- 2. Logistics: boxes pass the scanner and are counted ---------- */
+  /* ---------- 2. Logistics: a crane lifts containers off a ship and onto trucks ---------- */
   {
-    const canvas = $('[data-scene="stock"]'), rnd = seeded(5), gap = 2.7, count = 12;
-    const kinds = Array.from({ length: count }, () => ({ w: mix(1.1, 1.8, rnd()), h: mix(.8, 1.9, rnd()), d: mix(1.1, 1.6, rnd()), c: ['#D3A56C', '#C9975B', '#DDB581'][rnd() * 3 | 0] }));
-    stage(canvas, (c, w, h, time) => {
-      const u = Math.min(w / 13, h / 10.5), I = isoOf(w * .56, h * .7, u), go = time * 1.15 + 6, half = gap * count / 2;
-      block(c, I, -18, -.5, -1.15, 36, .5, 2.3, '#123E78');
-      c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = 1; c.beginPath();
-      for (let k = -18; k < 18; k += .6) { const x = k + go % .6, a = I(x, 0, -1.15), b = I(x, 0, 1.15); c.moveTo(...a); c.lineTo(...b); } c.stroke();
-      const boxes = kinds.map((b, i) => ({ ...b, x: ((i * gap + go) % (gap * count)) - half })).sort((a, b) => a.x - b.x);
-      const draw = b => {
-        block(c, I, b.x - b.w / 2, 0, -b.d / 2, b.w, b.h, b.d, b.c);
-        poly(c, [I(b.x - .12, b.h, -b.d / 2), I(b.x + .12, b.h, -b.d / 2), I(b.x + .12, b.h, b.d / 2), I(b.x - .12, b.h, b.d / 2)], 'rgba(255,245,220,.5)');
-        poly(c, [I(b.x - .12, b.h, b.d / 2), I(b.x + .12, b.h, b.d / 2), I(b.x + .12, b.h - .3, b.d / 2), I(b.x - .12, b.h - .3, b.d / 2)], 'rgba(255,245,220,.4)');
-        const t = clamp((b.x - .1) / .35);
-        if (t) { const k = .34 * out(t), y = b.h * .45, X = b.x + b.w / 2 + .01; poly(c, [I(X, y - k, .0 - k), I(X, y - k, k), I(X, y + k, k), I(X, y + k, -k)], '#B6F03C'); }
-      };
-      // back post, boxes still to be counted, the gate, then counted boxes in front of it
-      block(c, I, -.14, 0, -1.55, .28, 3, .28, '#F4F6F8');
-      boxes.filter(b => b.x < 0).forEach(draw);
-      const hit = boxes.reduce((m, b) => Math.max(m, 1 - Math.abs(b.x) / .7), 0);
-      poly(c, [I(0, 3, -1.3), I(0, 3, 1.3), I(0, 0, 1.3), I(0, 0, -1.3)], `rgba(255,61,148,${.12 + .3 * clamp(hit)})`);
-      block(c, I, -.14, 3, -1.55, .28, .28, 3.1, '#F4F6F8');
-      block(c, I, -.14, 0, 1.27, .28, 3, .28, '#F4F6F8');
-      boxes.filter(b => b.x >= 0).forEach(draw);
-      const n = Math.floor(go / gap), top = I(0, 3.3, 0), size = u * .95, pop = 1 - clamp((go / gap % 1) * 4);
-      c.font = `500 ${size}px "Host Grotesk", sans-serif`; c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText(n + 128, top[0], top[1] - u * .95 - pop * u * .12);
+    const canvas = $('[data-scene="port"]'), LOAD = 6, LOOP = LOAD * 4 + 3, W = 165, H = 84, DECK = -76, BED = -58, TRUCK = 448;
+    const NAVY = '#10294D', STEEL = '#F4F6F8', GREY = '#B9C9DE', INK = '#0B1B33';
+    // where each container waits on the ship; the top row goes first
+    const cargo = [[192, 1, '#FF3D94'], [20, 1, '#FBFAF6'], [192, 0, '#9CCBF5'], [20, 0, '#F7C9DD']];
+    const part = (q, a, b) => inOut(clamp((q - a) / (b - a)));
+    let c;
+    const rect = (x, y, w, h, col, r = 0) => { c.fillStyle = col; c.beginPath(); r ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); c.fill(); };
+    const disc = (x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
+    const line = (pts, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); pts.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](...p)); c.stroke(); };
+    // x, y is the bottom left corner
+    const box = (x, y, col) => {
+      rect(x, y - H, W, H, col); for (let i = 0; i < 9; i++) rect(x + 13 + i * 16, y - H + 13, 7, H - 26, shade(col, .87));
+      rect(x, y - H, W, 7, shade(col, .78)); rect(x, y - 7, W, 7, shade(col, .78)); rect(x, y - H, 6, H, shade(col, .78)); rect(x + W - 6, y - H, 6, H, shade(col, .78));
+    };
+    const truck = (x, dip, load) => {
+      if (load) box(x, BED + dip, load);
+      rect(x - 6, BED + dip, 216, 13, INK); rect(x + 196, -42, 92, 18, INK);
+      c.fillStyle = '#FF3D94'; c.beginPath(); c.moveTo(x + 196, -30); c.lineTo(x + 196, -140); c.lineTo(x + 248, -140); c.quadraticCurveTo(x + 260, -140, x + 265, -128); c.lineTo(x + 284, -84); c.lineTo(x + 284, -30); c.fill();
+      poly(c, [[x + 214, -126], [x + 249, -126], [x + 265, -86], [x + 214, -86]], '#CFE6FA'); rect(x + 274, -62, 10, 14, '#FFFFFF', 3);
+      [28, 84, 240].forEach(w => { const a = x * .042; disc(x + w, -23, 23, INK); disc(x + w, -23, 10, GREY); line([[x + w - Math.cos(a) * 7, -23 - Math.sin(a) * 7], [x + w + Math.cos(a) * 7, -23 + Math.sin(a) * 7]], 3, INK); });
+    };
+
+    stage(canvas, (ctx, w, h, time) => {
+      c = ctx; const t = (time + 2.3) % LOOP, n = Math.min(3, Math.floor(t / LOAD)), q = t / LOAD - n; // q passes 1 only while the next ship docks
+      const ground = clamp(h * .2, 72, 112), k = Math.min(w / 800, (h - ground) / 580), side = (w - 800 * k) / 2 / k, oy = h - ground, boom = -clamp(oy / k - 92, 470, 640);
+      c.translate(side * k, oy); c.scale(k, k);
+      const L = -side - 20, R = 820 + side, high = boom + 104;
+
+      // the crane stands behind everything it lifts
+      rect(412, boom, 18, -boom, STEEL); rect(764, boom, 18, -boom, GREY); rect(412, boom + 150, 370, 12, GREY); line([[430, boom + 156], [764, boom + 22]], 6, GREY);
+      line([[30, boom + 4], [421, boom - 66], [800, boom + 4]], 5, GREY); rect(415, boom - 68, 12, 70, STEEL); rect(6, boom, 806, 20, STEEL, 4); rect(640, boom - 44, 104, 44, '#CFE6FA', 4); rect(656, boom - 30, 72, 7, '#1B5FB4'); rect(656, boom - 17, 72, 7, '#1B5FB4');
+
+      // the ship, still carrying whatever has not been lifted; an empty one makes way for a full one
+      const gone = t < 20 ? 0 : t < 23.4 ? part(t, 20, 23.4) : 1 - out(clamp((t - 23.4) / 3.4)), fresh = t >= 23.4;
+      c.save(); c.translate(-gone * (430 + side), Math.sin(time * 1.1) * 2.5);
+      rect(-190, DECK - 250, 140, 250, STEEL); rect(-204, DECK - 268, 168, 20, GREY); for (let i = 0; i < 3; i++) rect(-176, DECK - 226 + i * 62, 112, 24, '#1B5FB4', 3);
+      cargo.forEach(([x, up, col], i) => { if (fresh || i > n || (i === n && q < .13)) box(x, DECK - up * H, col); });
+      poly(c, [[-620, DECK], [392, DECK], [352, 90], [-620, 90]], NAVY); poly(c, [[-620, DECK], [392, DECK], [388, DECK + 14], [-620, DECK + 14]], '#FF3D94');
+      c.restore();
+
+      // water on the left, the quay on the right
+      rect(L, 22, 420 - L, 400, '#0E4590'); for (let i = 0; i < 4; i++) { const y = 34 + i % 2 * 8, x = ((i * 137 + time * 14) % (440 - L)) + L - 40; c.globalAlpha = .35; line([[x, y], [x + 34, y]], 4, '#9CCBF5'); } c.globalAlpha = 1;
+      rect(404, 0, R - 404, 500, NAVY); rect(404, 0, R - 404, 9, GREY); [16, 46].forEach(y => rect(396, y, 10, 18, INK, 3));
+
+      // the truck backs in empty, takes one container, drives off
+      const away = R - TRUCK + 30, moving = q < .74 ? away * (1 - part(q, -.02, .38)) : q < 1 ? away * Math.pow((q - .74) / .26, 2) : away, set = clamp((q - .64) / .1);
+      truck(TRUCK + moving, set > 0 && set < 1 ? Math.sin(set * Math.PI) * 5 : 0, q >= .64 && cargo[n][2]);
+
+      // trolley, cables and the container in the air
+      const [from, up, col] = cargo[n], next = cargo[(n + 1) % 4][0], over = part(q, .3, .5), back = part(q, .8, 1);
+      const x = q < .8 ? mix(from, TRUCK, over) : mix(TRUCK, next, back), pick = DECK - up * H - H, drop = BED - H;
+      const y = q < .13 ? mix(high, pick, part(q, 0, .12)) : q < .5 ? mix(pick, high, part(q, .14, .3)) : q < .66 ? mix(high, drop, part(q, .48, .64)) : mix(drop, high, part(q, .68, .8));
+      const sway = Math.sin(over * Math.PI * 2) * -7 + Math.sin(back * Math.PI * 2) * 7, m = x + W / 2;
+      line([[m - 26, boom + 30], [m - 52 + sway, y - 12]], 3, INK); line([[m + 26, boom + 30], [m + 52 + sway, y - 12]], 3, INK);
+      rect(m - 44, boom + 14, 88, 20, '#FF3D94', 4); [-30, 30].forEach(d => disc(m + d, boom + 12, 7, INK)); rect(m + 50, boom + 22, 40, 42, STEEL, 5); rect(m + 56, boom + 32, 28, 18, '#1B5FB4', 3);
+      if (q >= .13 && q < .64) box(x + sway, y + H, col);
+      rect(x + 8 + sway, y - 13, W - 16, 13, INK, 3);
     }, true);
   }
 
