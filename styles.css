@@ -262,6 +262,14 @@ h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
 
 /* ---------- Label on the left, content on the right ---------- */
 .split { display: grid; grid-template-columns: 1fr 3fr; gap: 24px clamp(12px, 1.4vw, 20px); padding: var(--gap) var(--pad) 0; }
+/* ---------- What clients say ---------- */
+.voices { padding-bottom: var(--gap); }
+.voices__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 32px clamp(20px, 2.4vw, 40px); }
+.voices figure { display: flex; flex-direction: column; margin: 0; padding-top: 20px; border-top: 1px solid var(--line); }
+.voices figure::before { content: '\201C'; height: .5em; margin-bottom: 14px; color: #FF2D95; font-size: 72px; font-weight: 600; line-height: 1; }
+.voices blockquote { margin: 0; }
+.voices blockquote p { font-size: clamp(1.25rem, 1.7vw, 1.75rem); font-weight: 500; line-height: 1.28; letter-spacing: -.02em; text-wrap: pretty; }
+.voices figcaption { margin-top: auto; padding-top: 22px; color: var(--text-2); }
 .family { padding-bottom: var(--gap); }
 .svc { border-top: 1px solid var(--line); overflow-anchor: none; }
 .svc:last-of-type { border-bottom: 1px solid var(--line); }
