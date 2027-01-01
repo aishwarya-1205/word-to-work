@@ -374,8 +374,8 @@
       (words.value.trim() ? email : words).focus();
       return;
     }
-    const body = `${words.value}\n\n${email.value} (${form.region.value})`;
-    location.href = `mailto:hello@wordtowork.com?subject=${encodeURIComponent('New project enquiry')}&body=${encodeURIComponent(body)}`;
+    const body = `${words.value}\n\nRequest: ${form.want.value}\nIndustry: ${form.industry.value}\nRegion: ${form.region.value}\nReply to: ${email.value}`;
+    location.href = `mailto:hello@wordtowork.com?subject=${encodeURIComponent(form.want.value + ' (website enquiry)')}&body=${encodeURIComponent(body)}`;
     note.classList.add('ok');
     note.textContent = 'Your email app should now be open with the message ready to send. If not, write to hello@wordtowork.com.';
   });

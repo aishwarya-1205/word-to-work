@@ -166,8 +166,8 @@
     <div class="sc sc--warm" data-sc="w2w">
       <div class="phone">
         <div class="chat__head chat__head--us"><svg class="chat__mark"><use href="#mark"/></svg><b>WordtoWork</b><small>online</small></div>
-        ${stamp('Today, 6:12 AM', 15.3)}${bubble('them', 'Morning! Your quote is attached.', 15.5)}
-        ${bubble('them', 'Quote.pdf &middot; Fixed price', 16, ' bub--file')}${bubble('them', 'First demo on Thursday?', 16.6)}
+        ${stamp('Today, 6:12 AM', 15.3)}${bubble('them', 'Morning! Your assessment is attached.', 15.5)}
+        ${bubble('them', 'Assessment.pdf &middot; Scope and price', 16, ' bub--file')}${bubble('them', 'First demo on Thursday?', 16.6)}
         ${bubble('me', 'Yes. Thank you.', 17.3, ' bub--us')}
       </div>
     </div>
