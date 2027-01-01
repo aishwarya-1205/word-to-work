@@ -298,6 +298,45 @@ h1, h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
 
 /* ---------- Label on the left, content on the right ---------- */
 .split { display: grid; grid-template-columns: 1fr 3fr; gap: 24px clamp(12px, 1.4vw, 20px); padding: var(--gap) var(--pad) 0; }
+/* ---------- Custom ERP in the UAE ---------- */
+.erp-hero .sub { margin-top: 20px; }
+.erp-cta { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; margin-top: 30px; }
+.erp-cta .btn { display: inline-flex; align-items: center; text-decoration: none; }
+.erp-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: clamp(36px, 4vw, 56px); border-top: 1px solid var(--line); }
+.erp-facts li { padding: 18px 18px 0 0; color: var(--text-2); font-size: 15px; }
+.erp-facts b { display: block; color: var(--text); font-size: clamp(1.2rem, 1.7vw, 1.7rem); font-weight: 500; letter-spacing: -.02em; }
+.erp-prose { max-width: 46em; }
+.erp-prose > * + * { margin-top: 18px; }
+.erp-lead { font-size: clamp(1.3rem, 2vw, 2rem); font-weight: 500; line-height: 1.2; letter-spacing: -.02em; }
+.erp-who li { padding: 14px 0; border-top: 1px solid var(--line); color: var(--text-2); }
+.erp-who b, .erp-prose b { color: var(--text); font-weight: 500; }
+.erp-ticks li { position: relative; padding: 10px 0 10px 30px; color: var(--text-2); border-top: 1px solid var(--line); }
+.erp-ticks li::before { content: ''; position: absolute; left: 2px; top: 19px; width: 12px; height: 6px; border-left: 2px solid #FF2D95; border-bottom: 2px solid #FF2D95; transform: rotate(-45deg); }
+.erp-intro { margin-bottom: 28px; }
+.erp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.erp-grid > div { padding: clamp(20px, 2.2vw, 30px); background: var(--soft); }
+.erp-grid h3, .erp-steps h3 { margin: 0 0 8px; font-size: clamp(1.15rem, 1.5vw, 1.45rem); font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }
+.erp-grid p, .erp-steps p { color: var(--text-2); }
+.erp-uae { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(20px, 2.4vw, 40px); }
+.erp-uae > div { padding: 18px 0; border-top: 1px solid var(--line); }
+.erp-uae dt { font-weight: 500; font-size: clamp(1.1rem, 1.4vw, 1.35rem); letter-spacing: -.015em; }
+.erp-uae dd { margin: 6px 0 0; color: var(--text-2); }
+.erp-steps { counter-reset: s; }
+.erp-steps li { counter-increment: s; display: grid; grid-template-columns: 64px 1fr; column-gap: 20px; padding: 22px 0; border-top: 1px solid var(--line); }
+.erp-steps li::before { content: counter(s); grid-row: span 2; font-size: clamp(2rem, 3vw, 2.8rem); font-weight: 500; line-height: 1; color: #7FAAF7; }
+.erp-voice figure { max-width: 40em; }
+.erp-faq details { border-top: 1px solid var(--line); }
+.erp-faq details:last-child { border-bottom: 1px solid var(--line); }
+.erp-faq summary { display: flex; justify-content: space-between; gap: 20px; padding: 20px 0; font-size: clamp(1.15rem, 1.6vw, 1.5rem); font-weight: 500; letter-spacing: -.02em; line-height: 1.25; cursor: pointer; list-style: none; }
+.erp-faq summary::-webkit-details-marker { display: none; }
+.erp-faq summary::after { content: '+'; flex: none; font-weight: 400; color: #FF2D95; }
+.erp-faq details[open] summary::after { content: '\2212'; }
+.erp-faq details p { max-width: 46em; padding: 0 0 22px; color: var(--text-2); }
+.erp-end { padding-bottom: var(--gap); }
+.erp-end .big { font-size: clamp(1.8rem, 3.6vw, 3.8rem); }
+.svc__more { margin-top: 18px; }
+.svc__more a { color: #7FAAF7; font-weight: 500; }
+
 /* ---------- What clients say ---------- */
 .voices { padding-bottom: var(--gap); }
 .voices__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 3.4vw, 52px) clamp(20px, 2.4vw, 40px); }
@@ -424,7 +463,7 @@ h1, h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
   .brand__name small { margin-top: 4px; font-size: 11.5px; }
   .nav nav .links a { font-size: inherit; }
   .navmark { display: none; }
-  .links a[aria-current="page"] { color: #FF5CAD; }
+  .links a[aria-current] { color: #FF5CAD; }
   .product, .product--flip, .contact { grid-template-columns: minmax(0, 1fr); }
   .product--flip .product__stage { order: 0; }
   .product__stage { min-height: 0; }
@@ -434,6 +473,9 @@ h1, h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
 }
 @media (max-width: 760px) {
   .promise > div { padding: 16px var(--pad) 18px; }
+  .erp-facts, .erp-grid, .erp-uae { grid-template-columns: minmax(0, 1fr); }
+  .erp-facts li { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .erp-steps li { grid-template-columns: 44px 1fr; }
   .offers__list { grid-template-columns: minmax(0, 1fr); }
   .offer { min-height: 0; }
   .film__copy .film__link { margin-left: 18px; padding: 12px 0; }

@@ -6,6 +6,7 @@
 
 - [Home](https://www.wordtowork.net/): what we build, client testimonials and a working stock demo
 - [Services](https://www.wordtowork.net/services/): custom ERP for manufacturing, quality and inventory; business process automation; AI-integrated solutions; plus CRM, dashboards, portals, mobile apps and project recovery
+- [Custom ERP in the UAE](https://www.wordtowork.net/custom-erp-uae/): custom ERP for UAE manufacturers and traders, with VAT, e-invoicing readiness, Arabic and English, modules, process and FAQ
 - [Industries](https://www.wordtowork.net/industries/): manufacturing, trading and distribution, logistics, professional services
 - [Our work](https://www.wordtowork.net/work/): export order and shipment operations, an AI operations assistant, an AI financial-planning workspace
 - [The Pledge](https://www.wordtowork.net/pledge/): five commitments written into every contract

@@ -449,7 +449,7 @@
      first link pointed at. It carries a view-transition name, so it stays put
      while the next page fades in. */
   {
-    const links = $('.links'), cur = $('.links a[aria-current="page"]');
+    const links = $('.links'), cur = $('.links a[aria-current]');
     if (links) {
       const mark = document.createElement('i');
       mark.className = 'navmark is-idle'; mark.setAttribute('aria-hidden', 'true');
