@@ -99,6 +99,44 @@
     }));
   }
 
+  /* ---------- Services: open and close smoothly, one at a time ----------
+     Native <details> snap; here the height eases and the text fades in.
+     Without JavaScript they still work as a plain accordion. */
+  {
+    const items = $$('.svc'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const EASE = 'cubic-bezier(.2, .8, .2, 1)', h = d => d.getBoundingClientRect().height;
+    const run = (d, from, to, done) => {
+      if (d._a) d._a.cancel();
+      d.style.overflow = 'hidden';
+      const a = d._a = d.animate({ height: [`${from}px`, `${to}px`] }, { duration: still ? 0 : 520, easing: EASE });
+      a.onfinish = () => { d._a = null; d.style.overflow = ''; if (done) done(); };
+    };
+    const open = d => {
+      items.forEach(o => { if (o !== d && o.open && !o.classList.contains('is-closing')) close(o); });
+      const from = h(d);
+      if (d._a) d._a.cancel();
+      if (d._f) { d._f.cancel(); d._f = null; }
+      d.classList.remove('is-closing'); d.open = true;
+      run(d, from, h(d));
+      if (!still) d.lastElementChild.animate({ opacity: [0, 1], transform: ['translateY(10px)', 'none'] }, { duration: 480, delay: 90, easing: EASE, fill: 'backwards' });
+    };
+    const close = d => {
+      const from = h(d);
+      if (d._a) d._a.cancel();
+      d.open = false; const to = h(d); d.open = true;
+      d.classList.add('is-closing');
+      run(d, from, to, () => { d.open = false; d.classList.remove('is-closing'); if (d._f) { d._f.cancel(); d._f = null; } });
+      if (!still) d._f = d.lastElementChild.animate({ opacity: [1, 0] }, { duration: 260, easing: 'ease-out', fill: 'forwards' });
+    };
+    items.forEach(d => {
+      d.removeAttribute('name'); // one-at-a-time is handled here, so closing can animate
+      d.querySelector('summary').addEventListener('click', e => {
+        e.preventDefault();
+        (d.open && !d.classList.contains('is-closing') ? close : open)(d);
+      });
+    });
+  }
+
   /* ---------- Menu on small screens ---------- */
   {
     const btn = $('.menu'), links = $('.links');

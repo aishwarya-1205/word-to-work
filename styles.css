@@ -236,8 +236,14 @@ h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
 .svc:last-child { border-bottom: 1px solid var(--line); }
 .svc summary { display: flex; justify-content: space-between; align-items: center; padding: 17px 0; font-size: clamp(1.7rem, 3.5vw, 3.7rem); line-height: 1.06; letter-spacing: -.035em; font-weight: 500; cursor: pointer; list-style: none; }
 .svc summary::-webkit-details-marker { display: none; }
-.svc summary::after { content: "+"; font-weight: 400; color: var(--text-2); }
-.svc[open] summary::after { content: "\2212"; }
+/* the + is drawn as two bars so it can fold into a minus */
+.svc summary::after {
+  content: ""; flex: none; width: .42em; height: .42em; margin-left: 24px; color: var(--text-2);
+  background: linear-gradient(currentColor, currentColor) center / 100% max(2px, .05em) no-repeat,
+              linear-gradient(currentColor, currentColor) center / max(2px, .05em) 100% no-repeat;
+  transition: background-size .45s var(--ease), transform .45s var(--ease);
+}
+.svc[open]:not(.is-closing) summary::after { background-size: 100% max(2px, .05em), max(2px, .05em) 0; transform: rotate(180deg); }
 .svc summary:hover { color: var(--text-2); }
 .svc > div { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px 48px; padding: 2px 48px 30px 0; color: var(--text-2); }
 .terms { margin-top: clamp(36px, 4vw, 60px); display: grid; grid-template-columns: 1fr 1fr; gap: 34px clamp(24px, 4vw, 64px); }
