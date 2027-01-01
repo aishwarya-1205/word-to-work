@@ -442,20 +442,51 @@
     }
   }
 
-  /* ---------- The current page's bar in the nav ----------
-     Sits under the current page's link. It carries a view-transition name, so
-     moving to another page glides it across to that page's link. */
+  /* ---------- The pink bar in the nav ----------
+     Sits under the current page's link and glides to whichever link is
+     hovered or focused, then back. On the home page it fades in under the
+     first link pointed at. It carries a view-transition name, so it stays put
+     while the next page fades in. */
   {
     const links = $('.links'), cur = $('.links a[aria-current="page"]');
-    if (links && cur) {
+    if (links) {
       const mark = document.createElement('i');
-      mark.className = 'navmark'; mark.setAttribute('aria-hidden', 'true');
+      mark.className = 'navmark is-idle'; mark.setAttribute('aria-hidden', 'true');
       links.append(mark);
-      const place = () => { mark.style.transform = `translateX(${cur.offsetLeft}px)`; mark.style.width = cur.offsetWidth + 'px'; };
-      place();
-      addEventListener('resize', place);
-      if (document.fonts) document.fonts.ready.then(place);
+      const jump = fn => { mark.style.transition = 'none'; fn(); void mark.offsetWidth; mark.style.transition = ''; };
+      const put = a => { mark.style.transform = `translateX(${a.offsetLeft}px)`; mark.style.width = a.offsetWidth + 'px'; };
+      const to = a => {
+        if (!a) return mark.classList.add('is-idle');
+        if (mark.classList.contains('is-idle')) jump(() => put(a));  // appear in place, do not slide in from the left
+        else put(a);
+        mark.classList.remove('is-idle');
+      };
+      const rest = () => to(cur);
+      jump(rest);
+      $$('a', links).forEach(a => { a.addEventListener('mouseenter', () => to(a)); a.addEventListener('focus', () => to(a)); });
+      links.addEventListener('mouseleave', rest);
+      links.addEventListener('focusout', e => { if (!links.contains(e.relatedTarget)) rest(); });
+      addEventListener('resize', () => jump(rest));
+      if (document.fonts) document.fonts.ready.then(() => jump(rest));
     }
+  }
+
+  /* ---------- Moving between pages, where view transitions are missing ----------
+     Chrome, Edge and Safari animate page changes in CSS (styles.css). Other
+     browsers get a short fade: out on click, in on arrival. */
+  if (!('onpagereveal' in window) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const root = document.documentElement;
+    root.classList.add('no-vt');
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a');
+      if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.hasAttribute('download')) return;
+      const u = new URL(a.href, location.href);
+      if (u.origin !== location.origin || (u.pathname === location.pathname && u.search === location.search)) return;
+      e.preventDefault();
+      root.classList.add('is-leaving');
+      setTimeout(() => { location.href = u.href; }, 180);
+    });
+    addEventListener('pageshow', e => { if (e.persisted) root.classList.remove('is-leaving'); });
   }
 
   /* ---------- Menu on small screens ---------- */

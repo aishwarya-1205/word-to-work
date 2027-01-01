@@ -88,7 +88,12 @@ h1, h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
 .nav nav a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
 /* the current page: a pink bar under its link, which glides to the next page's link (main.js) */
 .links { position: relative; }
-.navmark { position: absolute; bottom: 2px; left: 0; height: 2px; background: #FF2D95; pointer-events: none; view-transition-name: navmark; }
+.navmark { position: absolute; bottom: 2px; left: 0; height: 2px; background: #FF2D95; pointer-events: none; view-transition-name: navmark; transition: transform .38s cubic-bezier(.2, .8, .2, 1), width .38s cubic-bezier(.2, .8, .2, 1), opacity .25s; }
+.navmark.is-idle { opacity: 0; }
+@media (min-width: 761px) { .nav .links a:hover { text-decoration: none; } }
+/* browsers without view transitions: a short fade out and in (main.js) */
+.no-vt main, .no-vt .footer { animation: page-in .45s cubic-bezier(.2, .8, .2, 1) both; }
+.no-vt.is-leaving main, .no-vt.is-leaving .footer { opacity: 0; transform: translateY(-10px); transition: opacity .18s, transform .18s; }
 
 /* ---------- Moving between pages ----------
    Browsers that support cross-document view transitions keep the header still,
@@ -100,7 +105,7 @@ h1, h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
 ::view-transition-group(navmark) { animation-duration: .5s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
 @keyframes page-out { to { opacity: 0; transform: translateY(-14px); } }
 @keyframes page-in { from { opacity: 0; transform: translateY(22px); } }
-@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } .navmark { transition: none; } }
 
 /* ---------- The film (drawn by scenes.js) ---------- */
 .film { position: relative; height: calc(100svh - var(--nav)); min-height: 600px; overflow: hidden; background: #153F7E; color: #fff; }
