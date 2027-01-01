@@ -84,6 +84,21 @@ h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
 .menu { display: none; padding: 8px 0; }
 .nav nav a { text-decoration: none; padding: 8px 0; }
 .nav nav a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+/* the current page: a pink bar under its link, which glides to the next page's link (main.js) */
+.links { position: relative; }
+.navmark { position: absolute; bottom: 2px; left: 0; height: 2px; background: #FF2D95; pointer-events: none; view-transition-name: navmark; }
+
+/* ---------- Moving between pages ----------
+   Browsers that support cross-document view transitions keep the header still,
+   fade the old page up and out and the new one up and in. Others switch instantly. */
+@view-transition { navigation: auto; }
+.nav { view-transition-name: nav; }
+::view-transition-old(root) { animation: page-out .22s cubic-bezier(.4, 0, 1, 1) both; }
+::view-transition-new(root) { animation: page-in .5s cubic-bezier(.2, .8, .2, 1) .08s both; }
+::view-transition-group(navmark) { animation-duration: .5s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+@keyframes page-out { to { opacity: 0; transform: translateY(-14px); } }
+@keyframes page-in { from { opacity: 0; transform: translateY(22px); } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
 
 /* ---------- The film (drawn by scenes.js) ---------- */
 .film { position: relative; height: calc(100svh - var(--nav)); min-height: 600px; overflow: hidden; background: #153F7E; color: #fff; }
@@ -366,6 +381,8 @@ h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
   .ind--make ul { columns: 2; } .ind--pro ul { columns: 1; }
   .links { display: none; position: absolute; top: var(--nav); left: 0; right: 0; flex-direction: column; gap: 0; padding: 6px var(--pad) 26px; background: var(--bg); font-size: 1.7rem; letter-spacing: -.03em; border-bottom: 1px solid var(--line); }
   .links.is-open { display: flex; }
+  .navmark { display: none; }
+  .links a[aria-current="page"] { color: #FF5CAD; }
   .product, .product--flip, .contact { grid-template-columns: minmax(0, 1fr); }
   .product--flip .product__stage { order: 0; }
   .product__stage { min-height: 0; }

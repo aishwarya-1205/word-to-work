@@ -439,6 +439,22 @@
     }
   }
 
+  /* ---------- The current page's bar in the nav ----------
+     Sits under the current page's link. It carries a view-transition name, so
+     moving to another page glides it across to that page's link. */
+  {
+    const links = $('.links'), cur = $('.links a[aria-current="page"]');
+    if (links && cur) {
+      const mark = document.createElement('i');
+      mark.className = 'navmark'; mark.setAttribute('aria-hidden', 'true');
+      links.append(mark);
+      const place = () => { mark.style.transform = `translateX(${cur.offsetLeft}px)`; mark.style.width = cur.offsetWidth + 'px'; };
+      place();
+      addEventListener('resize', place);
+      if (document.fonts) document.fonts.ready.then(place);
+    }
+  }
+
   /* ---------- Menu on small screens ---------- */
   {
     const btn = $('.menu'), links = $('.links');
