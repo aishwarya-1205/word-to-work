@@ -264,32 +264,117 @@
     }, true);
   }
 
-  /* ---------- 3. Manufacturing: materials run down, get flagged, get refilled ---------- */
+  /* ---------- 3. Manufacturing: material comes in, is made, packed, dispatched and driven away ---------- */
   {
-    const canvas = $('[data-scene="jars"]'), rnd = seeded(23), cols = 3, rows = 3;
-    const fills = ['#E9A814', '#B5341F', '#2F6FC0', '#D9761A', '#6B3F22', '#F0C23A', '#1F7A6B', '#D98A2B', '#8C2F1B'];
-    const jars = fills.map(c => ({ c, off: rnd(), speed: mix(.055, .09, rnd()) }));
-    stage(canvas, (c, w, h, time) => {
-      const u = Math.min(w / (cols * 1.34 + .3), h * .78 / (rows * 1.62)), jw = u, jh = u * 1.18, x0 = (w - (cols * 1.34 - .34) * u) / 2, y0 = h - u * .55;
-      for (let r = 0; r < rows; r++) {
-        const fy = y0 - r * u * 1.62;
-        c.fillStyle = '#B98754'; c.fillRect(0, fy, w, u * .1); c.fillStyle = '#94683D'; c.fillRect(0, fy + u * .1, w, u * .045);
-        for (let k = 0; k < cols; k++) {
-          const j = jars[r * cols + k], x = x0 + k * u * 1.34, y = fy - jh, t = (time * j.speed + j.off) % 1;
-          // sold in steps for most of the cycle, then poured full again
-          const step = Math.floor(t / .8 * 8), part = out(clamp((t / .8 * 8 - step) * 2.2)), down = .92 - (Math.min(8, step) + (t < .8 ? part : 0)) * .0975;
-          const lvl = t < .8 ? down : mix(.14, .92, inOut((t - .84) / .13 > 0 ? clamp((t - .84) / .13) : 0)), pour = t > .84 && t < .965, low = t < .8 ? lvl < .3 : lvl < .5;
-          const rad = u * .15; c.save(); c.beginPath(); c.roundRect(x, y, jw, jh, [rad, rad, rad * .7, rad * .7]); c.fillStyle = 'rgba(255,255,255,.62)'; c.fill(); c.clip();
-          const top = y + jh * (1 - lvl); c.fillStyle = j.c; c.beginPath(); c.moveTo(x, y + jh);
-          for (let i = 0; i <= 14; i++) { const s = i / 14, hump = (pour ? -.07 : .035) * Math.sin(s * Math.PI) * jh; c.lineTo(x + s * jw, top + hump); } c.lineTo(x + jw, y + jh); c.fill();
-          if (pour) { c.fillRect(x + jw * .44, y, jw * .12, top - y); }
-          c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(x + jw * .1, y, jw * .08, jh); c.restore();
-          const lift = t > .8 ? Math.sin(clamp((t - .8) / .19) * Math.PI) ** .5 * u * .2 : 0;
-          if (pour) { c.fillStyle = j.c; c.fillRect(x + jw * .44, y - u * .1, jw * .12, u * .12); }
-          c.fillStyle = '#2A2F36'; c.beginPath(); c.roundRect(x + jw * .05, y - u * .13 - lift, jw * .9, u * .15, u * .03); c.fill();
-          if (low) { c.fillStyle = '#FF3D94'; c.fillRect(x + jw * .62, y + jh * .36, jw * .46, jh * .2); }
-        }
+    const canvas = $('[data-scene="plant"]'), BEAT = 1.25, GROUND = 560, OIL = '#E9A814', INK = '#15171A', NAVY = '#10294D';
+    const CAN = 380, FLOOR = 500; // the heights of the two belts
+    const step = f => inOut(clamp(f / .45)); // belts move for part of each beat, then wait
+    let c, T;
+    const rect = (x, y, w, h, col, r = 0) => { c.fillStyle = col; c.beginPath(); r ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); c.fill(); };
+    const disc = (x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
+    const line = (pts, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); pts.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](...p)); c.stroke(); };
+    const belt = (x0, x1, y, run) => {
+      for (let x = x0 + 30; x < x1; x += 130) rect(x, y + 14, 12, GROUND - y - 14, '#8FA3BF');
+      rect(x0, y, x1 - x0, 20, NAVY, 10); for (let x = x0 + 12; x < x1 - 4; x += 26) { disc(x, y + 10, 6, '#5C7BA8'); const a = run * .1; line([[x, y + 10], [x + Math.cos(a) * 5, y + 10 + Math.sin(a) * 5]], 2, NAVY); }
+    };
+    const drum = (x, y) => { rect(x - 24, y - 66, 48, 66, '#1B5FB4', 5); rect(x - 26, y - 48, 52, 6, '#0E3F80'); rect(x - 26, y - 24, 52, 6, '#0E3F80'); rect(x - 24, y - 66, 48, 8, OIL, 4); };
+    const can = (x, y, fill, cap) => { rect(x - 18, y - 56, 36, 56, '#DCE3EC', 5); if (fill > 0) rect(x - 18, y - 56 * fill, 36, 56 * fill, OIL, fill > .95 ? 5 : 3); if (cap) { rect(x - 9, y - 65, 18, 11, INK, 2); rect(x - 18, y - 38, 36, 18, '#FBFAF6'); } };
+    const carton = (x, y, k, shut, label) => {
+      c.save(); c.translate(x, y); c.scale(k, k); rect(-66, -76, 132, 76, '#D3A56C');
+      if (shut < 1) { const a = shut * Math.PI * .5 + .5; line([[-64, -76], [-64 - Math.cos(a + .6) * 34, -76 - Math.sin(a) * 30]], 6, '#B98754'); line([[64, -76], [64 + Math.cos(a + .6) * 34, -76 - Math.sin(a) * 30]], 6, '#B98754'); }
+      else { rect(-66, -76, 132, 9, '#B98754'); rect(-11, -76, 22, 30, '#F3E2C0'); }
+      if (label > 0) { const s = out(label); rect(18, -44 * s, 36 * s, 30 * s, '#FF3D94'); } c.restore();
+    };
+    // the back of the truck is at x; dir 1 has its cab on the right, -1 on the left
+    const truck = (x, dir, col, load) => {
+      c.save(); c.translate(x, 0); c.scale(dir, 1); const roll = x * .03;
+      rect(0, FLOOR, 372, 16, NAVY); load();
+      c.fillStyle = col; c.beginPath(); c.moveTo(282, FLOOR + 16); c.lineTo(282, 388); c.lineTo(336, 388); c.quadraticCurveTo(350, 388, 356, 404); c.lineTo(374, 450); c.lineTo(374, FLOOR + 24); c.lineTo(282, FLOOR + 24); c.fill();
+      poly(c, [[304, 404], [338, 404], [354, 448], [304, 448]], '#BFE0F7'); rect(362, 478, 14, 14, '#FFD23F', 3);
+      [62, 124, 328].forEach(w => { disc(w, 534, 28, INK); disc(w, 534, 12, '#C9CED4'); line([[w - Math.cos(roll) * 9, 534 - Math.sin(roll) * 9], [w + Math.cos(roll) * 9, 534 + Math.sin(roll) * 9]], 3, INK); }); c.restore();
+    };
+    const label = (s, x) => { c.font = '500 27px "Host Grotesk", sans-serif'; c.textAlign = 'center'; c.fillStyle = INK; c.fillText(s, x, 622); };
+
+    const building = () => {
+      rect(1120, 20, 46, 130, '#0E3F80'); for (let i = 0; i < 4; i++) { const u = (T * .16 + i / 4) % 1; c.globalAlpha = .75 * (1 - u); disc(1143 + u * 70 + Math.sin(u * 7 + i) * 7, 8 - u * 84, 13 + u * 24, '#FFFFFF'); } c.globalAlpha = 1;
+      for (let i = 0; i < 5; i++) { const x = 340 + i * 210; poly(c, [[x, 138], [x, 62], [x + 210, 138]], '#1B5FB4'); poly(c, [[x + 10, 128], [x + 10, 80], [x + 62, 99], [x + 62, 128]], '#BFE0F7'); }
+      rect(340, 130, 1050, GROUND - 130, '#FBFAF6'); rect(340, 130, 1050, 14, '#0E3F80');
+      [[410, 92], [900, 120], [1180, 120]].forEach(([x, w]) => { rect(x, 176, w, 76, '#DCEAF7'); rect(x + w / 2 - 3, 176, 6, 76, '#FBFAF6'); });
+      // walls with the two loading doors left open
+      rect(340, 130, 16, 250, '#0E3F80'); rect(1374, 130, 16, 250, '#0E3F80');
+      for (let i = 0; i < 4; i++) { rect(330, 366 + i * 5, 36, 4, '#8FA3BF'); rect(1364, 366 + i * 5, 36, 4, '#8FA3BF'); }
+    };
+
+    const incoming = () => {
+      const u = T / BEAT % 12, x = u < 1.3 ? mix(-560, 334, out(u / 1.3)) : u > 10 ? mix(334, -900, Math.pow(clamp((u - 10) / 1.5), 2)) : 334;
+      const sent = d => clamp((u - 1.5 - d * 2) / 1.8);
+      truck(x, -1, '#FF8A1F', () => { for (let d = 0; d < 4; d++) if (!sent(d)) drum(34 + d * 58, FLOOR); });
+      for (let d = 0; d < 4; d++) { const k = sent(d); if (k > 0 && k < 1) drum(mix(300 - d * 58, 490, inOut(k)), FLOOR); }
+    };
+
+    const making = f => {
+      // intake, pipe, mixing tank
+      rect(440, 410, 104, GROUND - 410, '#1B5FB4', 8); rect(452, 424, 80, 30, '#0E3F80', 4); [0, 1, 2].forEach(i => disc(470 + i * 22, 439, 6, Math.sin(T * 4 + i * 2) > 0 ? '#B6F03C' : '#5C7BA8'));
+      line([[492, 410], [492, 168], [640, 168], [640, 200]], 20, '#8FA3BF'); c.save(); c.setLineDash([16, 20]); c.lineDashOffset = -T * 60; c.lineCap = 'butt'; c.strokeStyle = OIL; c.lineWidth = 8; c.beginPath(); c.moveTo(492, 410); c.lineTo(492, 168); c.lineTo(640, 168); c.lineTo(640, 200); c.stroke(); c.restore();
+      rect(572, 420, 14, 140, '#8FA3BF'); rect(694, 420, 14, 140, '#8FA3BF'); rect(560, 190, 160, 242, '#C5D0DE', 26);
+      c.save(); c.beginPath(); c.roundRect(580, 218, 120, 176, 14); c.clip(); rect(580, 218, 120, 176, '#EEF3F8');
+      const top = 264 + Math.sin(T * .7) * 12; c.fillStyle = OIL; c.beginPath(); c.moveTo(580, 400); for (let i = 0; i <= 12; i++) c.lineTo(580 + i * 10, top + Math.sin(T * 5 + i * .8) * 4); c.lineTo(700, 400); c.fill();
+      rect(636, 200, 8, 170, '#5C7BA8'); [318, 362].forEach((y, i) => { const w = Math.cos(T * 4 + i * 1.5) * 44; rect(640 - Math.abs(w), y - 7, Math.abs(w) * 2, 14, '#0E3F80', 5); });
+      for (let i = 0; i < 5; i++) { const q = (T * .5 + i * .21) % 1; c.globalAlpha = .6 * (1 - q); disc(596 + i * 22, 390 - q * 110, 4 + i % 3, '#FFE08A'); } c.globalAlpha = 1; c.restore();
+      rect(620, 176, 40, 18, '#0E3F80', 4);
+      // filling and capping heads
+      const pour = f > .48 && f < .95, press = Math.sin(clamp((f - .5) / .4) * Math.PI) * 24;
+      line([[720, 250], [811, 250], [811, 284]], 14, '#8FA3BF'); rect(789, 280, 44, 22, '#1B5FB4', 4); if (pour) rect(807, 302, 8, 68, OIL);
+      rect(926, 200, 12, 70 + press, '#8FA3BF'); rect(908, 190, 48, 26, '#1B5FB4', 4); rect(914, 264 + press, 36, 18, '#FF3D94', 4);
+    };
+
+    const worker = x => {
+      const b = Math.sin(T * 2) * 2, reach = Math.sin(clamp((T / BEAT % 3 - 1) / .9) * Math.PI);
+      line([[x - 12, 440], [x - 12, 552]], 24, NAVY); line([[x + 14, 440], [x + 14, 552]], 24, NAVY); line([[x, 348 + b], [x, 428]], 62, '#FF8A1F'); rect(x - 31, 378 + b, 62, 9, '#FFE08A'); line([[x, 320 + b], [x, 306 + b]], 20, '#96603C');
+      disc(x, 284 + b, 27, '#B4764C'); disc(x - 9, 285 + b, 3, INK); disc(x + 9, 285 + b, 3, INK); c.strokeStyle = '#6B3626'; c.lineWidth = 3; c.beginPath(); c.arc(x, 291 + b, 8, .3, 2.84); c.stroke();
+      c.fillStyle = '#FFD23F'; c.beginPath(); c.arc(x, 276 + b, 30, Math.PI, 0); c.fill(); rect(x - 36, 272 + b, 72, 8, '#FFD23F', 4);
+      return () => { line([[x - 30, 346 + b], [x - 44, 392], [x - 30 + reach * 8, 412 + reach * 22]], 17, '#F4A04A'); line([[x + 30, 346 + b], [x + 46, 392], [x + 32, 412 + reach * 40]], 17, '#F4A04A'); disc(x - 30 + reach * 8, 414 + reach * 22, 10, '#B4764C'); disc(x + 32, 414 + reach * 40, 10, '#B4764C'); };
+    };
+
+    stage(canvas, (ctx, w, h, time) => {
+      c = ctx; T = time + 40; // start with the line already running
+      const beat = T / BEAT, N = Math.floor(beat), f = beat - N, wide = w > 860;
+      const k = wide ? Math.min(w / 1870, (h - 60) / 700) : (h - 50) / 700;
+      // on small screens the view follows the goods from one end of the plant to the other
+      const tour = time % 26, look = tour < 21 ? mix(150, 1620, inOut(clamp(tour / 21)) * .35 + clamp(tour / 21) * .65) : mix(1620, 150, inOut((tour - 21) / 5));
+      const ox = wide ? (w - 1732 * k) / 2 : w / 2 - clamp(still ? 1050 : look, w / 2 / k, 1800 - w / 2 / k) * k, oy = h - 660 * k;
+      rect(0, oy + GROUND * k, w, h, '#CFC5B1'); c.translate(ox, oy); c.scale(k, k);
+      building(); belt(356, 470, FLOOR, T * 40);
+      incoming(); belt(690, 1036, CAN, beat * 60); belt(880, 1392, FLOOR, beat * 60);
+
+      // cans: out of the tank, filled, capped, dropped into the carton three at a time
+      const cartons = [], first = Math.floor((N - 13) / 3);
+      for (let b = first; b <= first + 5; b++) cartons.push({ b, m: beat - 3 * b - 6 });
+      const filling = cartons.find(q => q.m >= -3 && q.m < 0), fx = b => 1062 - (1 - step(clamp(b.m + 3, 0, 1))) * 150;
+      if (filling) { rect(fx(filling) - 62, FLOOR - 76, 124, 70, '#94683D'); }
+      for (let n = 0; n <= 3; n++) {
+        const i = N - n, x = 690 + 121 * (n - 1 + step(f)), slot = ((i % 3) + 3) % 3 - 1; if (n === 0) continue;
+        const fall = n === 3 ? clamp((f - .42) / .34) : 0, fill = n === 1 ? clamp((f - .5) / .45) : 1;
+        can(n === 3 ? mix(x, 1062 + slot * 38, fall) : x, CAN + fall * fall * (FLOOR - 4 - CAN), n === 1 ? fill : 1, n > 2 || (n === 2 && f > .68));
       }
+      if (filling) for (let i = 3 * filling.b; i < 3 * filling.b + 3; i++) if (N - i > 3) can(1062 + (((i % 3) + 3) % 3 - 1) * 38, FLOOR - 4, 1, true);
+      making(f);
+      rect(856, 420, 74, GROUND - 420, '#1B5FB4', 8); rect(868, 436, 50, 10, '#0E3F80', 3); rect(868, 454, 50, 10, '#0E3F80', 3);
+
+      // the lorry leaves with six cartons; an empty one backs in
+      const p = ((beat - 28) % 18 + 18) % 18, aboard = p < 1.6 ? 6 : Math.floor(p / 3), dx = p < 1.6 ? p * p * 380 : p < 2.3 ? 980 * (1 - out((p - 1.6) / .7)) : 0;
+      const spot = q => [236 - (q % 3) * 84, FLOOR - (q > 2 ? 48 : 0)];
+      truck(1398 + dx, 1, '#FF3D94', () => { rect(0, 378, 276, 10, '#B9C6D6'); rect(0, 388, 276, 112, '#E6ECF3'); for (let q = 0; q < aboard; q++) carton(...spot(q), .62, 1, 1); });
+      const arms = worker(1212);
+      cartons.forEach(({ b, m }) => {
+        if (m < -3 || m >= 7) return;
+        if (m < 0) return carton(fx({ m }), FLOOR, 1, 0, 0);
+        const q = ((b % 6) + 6) % 6, [sx, sy] = spot(q), go = inOut(clamp(m - 6));
+        const x = 1062 + 150 * step(clamp(m, 0, 1)) + 136 * step(clamp(m - 3, 0, 1));
+        carton(mix(x, 1398 + sx, go), mix(FLOOR, sy, go) - Math.sin(go * Math.PI) * 14, mix(1, .62, go), clamp((m - .5) / .4), clamp((m - 1.5) / .4));
+      });
+      arms();
+      label('Material in', 190); label('Making', 590); label('Filling', 872); label('Packing', 1130); label('Dispatch', 1560);
     }, true);
   }
 

@@ -137,17 +137,18 @@ h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
 .industries { position: relative; padding-top: var(--gap); }
 .industries__head { display: grid; grid-template-columns: 1.75fr 1fr; gap: 20px; align-items: end; padding: 0 var(--pad) clamp(36px, 4.5vw, 72px); }
 .industries__head .sub { padding-left: var(--pad); }
-.places { display: grid; grid-template-columns: repeat(11, 1fr); }
-.ind { grid-column: span 7; }
-.ind--make, .ind--pro { grid-column: span 4; }
+.places { display: grid; grid-template-columns: repeat(12, 1fr); }
+.ind { grid-column: span 4; }
+.ind--make { grid-column: 1 / -1; }
 .scene { position: relative; height: min(76svh, 760px); min-height: 480px; overflow: hidden; color: #fff; }
 .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .scene h3 { position: absolute; left: var(--pad); right: var(--pad); top: clamp(20px, 2.4vw, 36px); font-size: clamp(1.7rem, 2.9vw, 3.1rem); line-height: 1.05; letter-spacing: -.035em; font-weight: 500; margin: 0; }
-.ind--make .scene { background: #E8E3D8; color: #15171A; }
+.ind--make .scene { background: #DDEBF7; color: #15171A; }
 .ind--trade .scene { background: #10294D; }
 .ind--move .scene { background: #1B5FB4; }
 .ind--pro .scene { background: #F7C9DD; color: #15171A; }
 .ind ul { columns: 2; column-gap: 28px; padding: 22px var(--pad) 56px; }
+.ind--make ul { columns: 4; }
 .ind li { padding-bottom: 7px; break-inside: avoid; }
 .pause { display: block; margin: -32px var(--pad) 0 auto; padding: 8px 0; color: var(--text-2); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
 
@@ -290,7 +291,8 @@ h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
   .film__cap { width: auto; right: var(--pad); bottom: 46px; }
   .menu { display: block; }
   .scene { height: 54vw; min-height: 0; }
-  .ind--make ul, .ind--pro ul { columns: 1; }
+  .ind--trade { grid-column: 1 / -1; } .ind--move { grid-column: span 7; } .ind--pro { grid-column: span 5; }
+  .ind--make ul { columns: 2; } .ind--pro ul { columns: 1; }
   .links { display: none; position: absolute; top: var(--nav); left: 0; right: 0; flex-direction: column; gap: 0; padding: 6px var(--pad) 26px; background: var(--bg); font-size: 1.7rem; letter-spacing: -.03em; border-bottom: 1px solid var(--line); }
   .links.is-open { display: flex; }
   .product, .product--flip, .contact { grid-template-columns: minmax(0, 1fr); }
