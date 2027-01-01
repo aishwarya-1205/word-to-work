@@ -6,12 +6,12 @@
   /* ---------- Loader ----------
      The lenses rise and tilt into the W (CSS) while the count runs to 100;
      then the screen wipes up and the film starts from its first frame.
-     It plays once a visit: the head script leaves is-loading off after that. */
+     It plays once per browser: after the first page, the head script leaves is-loading off. */
   if ($('.loader') && !document.documentElement.classList.contains('is-loading')) $('.loader').remove();
   else if ($('.loader')) {
     const root = document.documentElement, loader = $('.loader'), count = $('.loader__count');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const t0 = performance.now(), MS = reduce ? 200 : 3000;
+    const t0 = performance.now(), MS = reduce ? 200 : 1800;
     const finish = () => {
       loader.classList.add('done');
       root.classList.remove('is-loading');
@@ -454,6 +454,9 @@
       if (document.fonts) document.fonts.ready.then(place);
     }
   }
+
+  /* ---------- Footer profiles not set up yet go nowhere ---------- */
+  $$('.social [data-soon]').forEach(a => a.addEventListener('click', e => e.preventDefault()));
 
   /* ---------- Menu on small screens ---------- */
   {
