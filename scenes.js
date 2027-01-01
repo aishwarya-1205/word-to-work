@@ -14,29 +14,60 @@
 
   const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16), f = c => Math.round(clamp(c * k, 0, 255)); return `rgb(${f(n >> 16)},${f(n >> 8 & 255)},${f(n & 255)})`; };
 
+  /* Quality steps down by itself on slow devices: sharpness 2x, 1.5x, 1x, then 30 frames a second.
+     The screen's own refresh rate is measured while the page is still light (the loader is up), so a
+     device that cannot keep up is told apart from a screen that simply refreshes slowly. */
+  const loading = () => document.documentElement.classList.contains('is-loading');
+  const Q = { level: 0, refresh: 0, since: 0 }, DPR = [2, 1.5, 1, 1], frames = [];
+  const dpr = () => Math.min(DPR[Q.level], devicePixelRatio || 1);
+  {
+    const gaps = [], t0 = performance.now(); let last = 0;
+    const probe = t => {
+      if (last) gaps.push(t - last); last = t;
+      if (t - t0 < 1200 && gaps.length < 120) return requestAnimationFrame(probe);
+      gaps.sort((a, b) => a - b); Q.refresh = gaps.length > 10 ? Math.max(6, gaps[gaps.length >> 1]) : 16.7;
+    };
+    requestAnimationFrame(probe);
+  }
+  const watch = (gap, s) => {
+    const t = performance.now();
+    if (!Q.refresh || Q.level >= 3 || still || gap > 250 || t - Q.since < 1200 || t - s.seen < 1000) return;
+    frames.push(gap); if (frames.length < 45) return;
+    const avg = frames.reduce((a, b) => a + b, 0) / frames.length; frames.length = 0;
+    if (avg > Math.max(Q.refresh * 1.45, 24)) { // below about 41 frames a second, whatever the screen
+      Q.level++; Q.since = t; document.documentElement.dataset.quality = Q.level;
+      stages.forEach(st => st.fit());
+    }
+  };
+
   /* Sizes a canvas to its box and runs draw(ctx, w, h, seconds) only while it is on screen. */
   let paused = false;
   const stages = [];
   const stage = (canvas, draw, pausable) => {
     const ctx = canvas.getContext('2d');
-    const s = { on: false, w: 0, h: 0, time: 0, last: 0 };
+    const s = { on: false, w: 0, h: 0, d: 1, time: 0, last: 0, drawn: 0, seen: 0 };
     const paint = () => { if (s.w) { ctx.setTransform(s.d, 0, 0, s.d, 0, 0); ctx.clearRect(0, 0, s.w, s.h); draw(ctx, s.w, s.h, s.time); } };
+    const fit = () => {
+      s.w = canvas.clientWidth; s.h = canvas.clientHeight; s.d = dpr();
+      canvas.width = Math.round(s.w * s.d); canvas.height = Math.round(s.h * s.d); paint();
+    };
     const tick = now => {
       if (!s.on) return;
-      const dt = Math.min(.05, (now - s.last) / 1000); s.last = now;
+      // never negative: the first frame's timestamp can come from just before the stage was seen
+      const dt = Math.max(0, Math.min(.05, (now - s.last) / 1000)); s.last = now;
       // hold on the first frame while the loader is up
-      if (!(pausable && paused) && !document.documentElement.classList.contains('is-loading')) { s.time += dt; paint(); }
+      if (!(pausable && paused) && !loading()) {
+        s.time += dt;
+        if (Q.level < 3 || now - s.drawn > 30) { paint(); if (s.drawn) watch(now - s.drawn, s); s.drawn = now; }
+      } else s.drawn = 0;
       if (!still) requestAnimationFrame(tick);
     };
-    new ResizeObserver(() => {
-      s.w = canvas.clientWidth; s.h = canvas.clientHeight; s.d = Math.min(2, devicePixelRatio || 1);
-      canvas.width = Math.round(s.w * s.d); canvas.height = Math.round(s.h * s.d); paint();
-    }).observe(canvas);
+    new ResizeObserver(fit).observe(canvas);
     new IntersectionObserver(([e]) => {
       const was = s.on; s.on = e.isIntersecting;
-      if (s.on && !was) { s.last = performance.now(); requestAnimationFrame(tick); }
+      if (s.on && !was) { s.last = s.seen = performance.now(); s.drawn = 0; requestAnimationFrame(tick); }
     }).observe(canvas);
-    s.paint = paint; stages.push(s);
+    s.paint = paint; s.fit = fit; stages.push(s);
     return s;
   };
 
@@ -61,6 +92,20 @@
     const num = (t, ks) => mix(...key(t, ks));
     const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
     const tint = (a, b, k) => { const A = rgb(a), B = rgb(b); return '#' + A.map((v, i) => Math.round(mix(v, B[i], clamp(k))).toString(16).padStart(2, '0')).join(''); };
+
+    /* Our message (story seconds 15 to 18.3) plays more slowly, easing in and out, so it lands.
+       The table maps time on the clock to time in the story. */
+    const SLOW_FROM = 15, SLOW_TO = 18.3, SLOW = 1.75, STEP = .005, realAt = [0];
+    for (let t = STEP; t <= LEN + 1e-9; t += STEP) {
+      const k = smooth((t - (SLOW_FROM - .45)) / .45) * (1 - smooth((t - SLOW_TO) / .45));
+      realAt.push(realAt[realAt.length - 1] + STEP * (1 + (SLOW - 1) * k));
+    }
+    const REAL_LEN = realAt[realAt.length - 1];
+    const storyAt = r => {
+      let lo = 0, hi = realAt.length - 1;
+      while (hi - lo > 1) { const m = (lo + hi) >> 1; if (realAt[m] <= r) lo = m; else hi = m; }
+      return (lo + (r - realAt[lo]) / (realAt[hi] - realAt[lo])) * STEP;
+    };
 
     const CAPS = [
       [.3, 4, 'You know exactly what your business needs.', 'You just do not know who to trust.'],
@@ -158,10 +203,15 @@
       limb([[sh[0] + 2, sh[1] - 4], nk], 36, skin2);
       c.save(); c.translate(hd[0], hd[1]); c.rotate(lean * .5 + nod);
       c.fillStyle = skin; c.beginPath(); c.ellipse(4, 2, 47, 54, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(46, -8); c.quadraticCurveTo(66, 10, 46, 16); c.fill();
-      c.fillStyle = hair; c.beginPath(); c.moveTo(44, -28); c.quadraticCurveTo(40, -74, -8, -70); c.quadraticCurveTo(-66, -62, -56, 4); c.quadraticCurveTo(-54, 40, -30, 44); c.quadraticCurveTo(-18, 20, -10, -4); c.quadraticCurveTo(-2, -28, 44, -28); c.fill();
+      // a man in his forties: dark hair with a touch of grey at the temple and a short, dark trimmed beard
+      const q = (...p) => { c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 4) c.quadraticCurveTo(p[i], p[i + 1], p[i + 2], p[i + 3]); };
+      c.fillStyle = '#231B18'; q(40, -32, 37, -75, -8, -70, -66, -62, -56, 4, -54, 40, -30, 44, -18, 20, -10, -4, -2, -30, 40, -32); c.fill();
+      c.fillStyle = '#6F6762'; q(-10, -4, -14, 10, -20, 24, -26, 20, -26, 10, -22, -2, -17, -8, -13, -9, -10, -4); c.fill();
+      c.fillStyle = '#2E2420'; q(-10, 16, -9, 42, 12, 53, 33, 57, 46, 39, 50, 31, 47, 24, 37, 33, 24, 33, 8, 31, 1, 19, -4, 12, -10, 16); c.fill();
+      q(26, 23, 37, 17, 49, 20, 46, 25, 38, 25, 31, 25, 26, 23); c.fill();
       disc(-9, 8, 11, skin2);
-      const blink = now % 3.1 < .13 || (now > 13 && now < 15.1); if (blink) rect(23, -3, 13, 3.5, hair); else { c.fillStyle = hair; c.beginPath(); c.ellipse(30, -2, 4.6, 6.4, 0, 0, 7); c.fill(); }
-      c.strokeStyle = hair; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(20, -17 - mood * 2); c.lineTo(38, -17 + mood * -2 + (mood < 0 ? mood * 5 : 0)); c.stroke();
+      const eye = '#1C1412', blink = now % 3.1 < .13 || (now > 13 && now < 15.1); if (blink) rect(23, -3, 13, 3.5, eye); else { c.fillStyle = eye; c.beginPath(); c.ellipse(30, -2, 4.6, 6.4, 0, 0, 7); c.fill(); }
+      c.strokeStyle = '#231B18'; c.lineWidth = 4.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(20, -17 - mood * 2); c.lineTo(38, -17 + mood * -2 + (mood < 0 ? mood * 5 : 0)); c.stroke();
       c.strokeStyle = '#6B3626'; c.beginPath(); c.moveTo(22, 30); c.quadraticCurveTo(33, 30 + mood * 10, 42, 27 - mood * 2); c.stroke(); c.restore();
       return () => arm([sh[0] - 4, sh[1] + 26], front, tint('#FBFAF6', '#E4EAF2', .6), skin);
     };
@@ -221,7 +271,7 @@
 
     let shown = -1;
     const s = stage(canvas, (ctx, w, h, time) => {
-      c = ctx; now = still ? 25.9 : time * SPEED % LEN;
+      c = ctx; now = still ? 25.9 : storyAt(time * SPEED % REAL_LEN);
       const big = matchMedia('(min-width: 1000px)').matches, lift = big ? 0 : 74, top = big ? 24 : copy.offsetTop + copy.offsetHeight + 10;
       const k = Math.min(big ? w * .56 / 1000 : w / 900, (h - lift - top) / 880), ox = big ? w - 1000 * k : (w - 900 * k) / 2 - 75 * k, oy = h - lift - 880 * k;
       const env = scenery(w, h, ox, oy, { d: s ? s.d : 1, k });
