@@ -1,6 +1,26 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <!-- Google tag (Analytics, GTM-MCCHDXGG). Loads only on www.wordtowork.net. Visitors in
+       Europe and the UK are asked before any analytics cookie is stored (main.js). -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    (function () {
+      var zone = '', said = null;
+      try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      try { said = localStorage.getItem('w2w-consent'); } catch (e) {}
+      var europe = /^Europe\//.test(zone), ok = said ? said === 'yes' : !europe;
+      window.__w2wAsk = europe && !said;
+      gtag('consent', 'default', { analytics_storage: ok ? 'granted' : 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+      gtag('js', new Date());
+      if (location.hostname === 'www.wordtowork.net') {
+        var s = document.createElement('script'); s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-MCCHDXGG';
+        document.head.appendChild(s);
+      }
+    })();
+  </script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>The Pledge: Fixed Price, Weekly Demos, Your Code | WordtoWork</title>

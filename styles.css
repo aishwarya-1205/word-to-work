@@ -373,6 +373,14 @@ h1, h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
 .sent.is-in .sent__tick svg { stroke-dashoffset: 0; transition: stroke-dashoffset .5s .25s var(--ease); }
 .sent__x { align-self: flex-start; margin: -6px 0 0 4px; padding: 4px 8px; border: 0; background: none; color: #868D95; font-size: 24px; line-height: 1; cursor: pointer; }
 .sent__x:hover { color: #15171A; }
+/* Analytics consent card (main.js), for visitors in Europe and the UK */
+.consent { position: fixed; left: 16px; bottom: 16px; z-index: 31; width: min(400px, calc(100vw - 32px)); padding: 18px 20px; background: var(--bg); color: var(--text); border: 1px solid var(--line); box-shadow: 0 12px 40px rgba(0, 0, 0, .45); opacity: 0; transform: translateY(16px); transition: opacity .3s var(--ease), transform .4s var(--ease); }
+.consent.is-in { opacity: 1; transform: none; }
+.consent p { margin: 0 0 14px; font-size: 15px; line-height: 1.45; color: var(--text-2); }
+.consent div { display: flex; gap: 18px; align-items: center; }
+.consent .btn { min-height: 42px; padding: 0 22px; }
+.consent [data-no] { padding: 8px 0; border: 0; background: none; color: var(--text); text-decoration: underline; text-underline-offset: .22em; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .consent { transition: none; } }
 .confetti { position: fixed; z-index: 61; width: 8px; height: 12px; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .sent, .sent.is-in .sent__tick svg { transition: none; } }
 .privacy { font-size: 15px; color: var(--text-2); }

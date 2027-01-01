@@ -435,7 +435,8 @@
       no.addEventListener('click', () => { try { localStorage.setItem('w2w-translate', 'no'); } catch (e) {} hide(); });
       yes.addEventListener('click', hide);
       // after the loader, so it never sits on top of the opening
-      const show = () => { document.body.append(box); requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('is-in'))); };
+      const reveal = () => { document.body.append(box); requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('is-in'))); };
+      const show = () => { if (window.__w2wAsk) addEventListener('w2w-consent', () => setTimeout(reveal, 600), { once: true }); else reveal(); };
       const html = document.documentElement;
       if (!html.classList.contains('is-loading')) setTimeout(show, 1200);
       else new MutationObserver((m, o) => { if (!html.classList.contains('is-loading')) { o.disconnect(); setTimeout(show, 1200); } }).observe(html, { attributes: true, attributeFilter: ['class'] });
@@ -487,6 +488,28 @@
       setTimeout(() => { location.href = u.href; }, 180);
     });
     addEventListener('pageshow', e => { if (e.persisted) root.classList.remove('is-leaving'); });
+  }
+
+  /* ---------- Analytics consent, for visitors in Europe and the UK ----------
+     The head script keeps analytics cookies off for them until they say yes. */
+  if (window.__w2wAsk) {
+    const card = document.createElement('div');
+    card.className = 'consent'; card.setAttribute('role', 'region'); card.setAttribute('aria-label', 'Cookie choice');
+    card.innerHTML = '<p>We use Google Analytics cookies to see which pages help visitors. Nothing is used for advertising.</p>'
+      + '<div><button class="btn" type="button" data-yes>Accept</button><button type="button" data-no>Decline</button></div>';
+    const answer = yes => {
+      try { localStorage.setItem('w2w-consent', yes ? 'yes' : 'no'); } catch (e) {}
+      if (yes) gtag('consent', 'update', { analytics_storage: 'granted' });
+      window.__w2wAsk = false;
+      card.classList.remove('is-in'); setTimeout(() => card.remove(), 400);
+      dispatchEvent(new Event('w2w-consent'));
+    };
+    $('[data-yes]', card).addEventListener('click', () => answer(true));
+    $('[data-no]', card).addEventListener('click', () => answer(false));
+    const open = () => { document.body.append(card); requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add('is-in'))); };
+    const root = document.documentElement;
+    if (!root.classList.contains('is-loading')) setTimeout(open, 800);
+    else new MutationObserver((m, o) => { if (!root.classList.contains('is-loading')) { o.disconnect(); setTimeout(open, 800); } }).observe(root, { attributes: true, attributeFilter: ['class'] });
   }
 
   /* ---------- Menu on small screens ---------- */
@@ -612,7 +635,7 @@
     };
     const key = form.dataset.key, btn = $('button[type="submit"]', form);
     if (!key) return byMail('');
-    const done = () => { form.reset(); $('.cover', form).hidden = true; note.textContent = 'Thank you. Your enquiry has reached us, and one of the founders will reply within 72 hours.'; celebrate(); };
+    const done = () => { form.reset(); $('.cover', form).hidden = true; note.textContent = 'Thank you. Your enquiry has reached us, and one of the founders will reply within 72 hours.'; celebrate(); if (window.gtag) gtag('event', 'generate_lead', { form_name: 'contact', request: form.want.value }); };
     if (form.botcheck.checked) return done();  // a bot filled the hidden box: pretend, send nothing
     btn.disabled = true; btn.textContent = 'Sending…'; note.textContent = '';
     fetch('https://api.web3forms.com/submit', {
