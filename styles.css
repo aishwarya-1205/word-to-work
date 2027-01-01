@@ -15,7 +15,7 @@
   --pad: clamp(18px, 2.2vw, 32px);
   --gap: clamp(44px, 4.6vw, 72px);  /* above plain sections */
   --band: clamp(44px, 4.8vw, 76px); /* inside coloured bands, which sit edge to edge */
-  --nav: 60px;
+  --nav: 80px;
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
 
@@ -77,14 +77,14 @@ h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
 
 /* ---------- Nav ---------- */
 .nav { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 28px; height: var(--nav); padding: 0 var(--pad); background: var(--bg); }
-.brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; font-size: 19px; letter-spacing: -.03em; text-decoration: none; margin-right: auto; }
-.brand svg { width: 38px; height: 23px; }
+.brand { display: inline-flex; align-items: center; gap: 12px; font-weight: 600; font-size: 24px; letter-spacing: -.03em; text-decoration: none; margin-right: auto; }
+.brand svg { width: 50px; height: 30px; }
 .brand i { font-style: normal; color: #FF5CAB; }
 .brand__name { display: flex; flex-direction: column; line-height: 1; }
-.brand__name small { margin-top: 3px; color: var(--text-2); font-size: 10.5px; font-weight: 500; letter-spacing: .24em; text-transform: uppercase; }
+.brand__name small { margin-top: 5px; color: #D5DAE1; font-size: 13px; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; }
 .links { display: flex; gap: 28px; }
 .menu { display: none; padding: 8px 0; }
-.nav nav a { text-decoration: none; padding: 8px 0; }
+.nav nav a { text-decoration: none; padding: 8px 0; font-size: 18px; }
 .nav nav a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
 /* the current page: a pink bar under its link, which glides to the next page's link (main.js) */
 .links { position: relative; }
@@ -383,6 +383,11 @@ h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
   .ind--make ul { columns: 2; } .ind--pro ul { columns: 1; }
   .links { display: none; position: absolute; top: var(--nav); left: 0; right: 0; flex-direction: column; gap: 0; padding: 6px var(--pad) 26px; background: var(--bg); font-size: 1.7rem; letter-spacing: -.03em; border-bottom: 1px solid var(--line); }
   .links.is-open { display: flex; }
+  :root { --nav: 70px; }
+  .brand { font-size: 21px; gap: 10px; }
+  .brand svg { width: 42px; height: 25px; }
+  .brand__name small { margin-top: 4px; font-size: 11.5px; }
+  .nav nav .links a { font-size: inherit; }
   .navmark { display: none; }
   .links a[aria-current="page"] { color: #FF5CAD; }
   .product, .product--flip, .contact { grid-template-columns: minmax(0, 1fr); }
