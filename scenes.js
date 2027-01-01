@@ -83,7 +83,7 @@
 
   /* ---------- 1. The film: one office, one owner, 28 seconds ---------- */
   {
-    const canvas = $('.film__art'), film = $('.film'), copy = $('.film__copy'), cap = $('.film__cap');
+    const canvas = $('.film__art'), film = $('.film'), copy = $('.film__copy');
     const LEN = 28, SPEED = .86, rnd = seeded(31), FONT = '"Host Grotesk", sans-serif';
     const mark = new Image(); mark.src = 'assets/mark-neon.svg';
     const back = t => { t = clamp(t) - 1; return 1 + 2.3 * t * t * t + 1.3 * t * t; };
@@ -107,15 +107,6 @@
       return (lo + (r - realAt[lo]) / (realAt[hi] - realAt[lo])) * STEP;
     };
 
-    const CAPS = [
-      [.3, 4, 'You know exactly what your business needs.', 'You just do not know who to trust.'],
-      [4.3, 7, 'So you sign with whoever', 'sounds the most sure.'],
-      [7.3, 11.1, 'Months pass.', 'No demo. No code. No answers.'],
-      [11.5, 14.7, 'Then they are gone,', 'and so is everything you paid for.'],
-      [15.1, 18.3, 'That’s where we come in.', ''],
-      [18.7, 22.2, 'Written terms. A demo every week.', 'Code that is yours.'],
-      [22.5, 27.4, 'Finally,', 'a partner who shows up.'],
-    ];
     const towers = [[0, 60, 210], [56, 74, 300], [126, 52, 240], [174, 66, 350, 1], [236, 84, 200], [316, 56, 290], [368, 78, 380], [442, 92, 250]].map(([x, w, h, spire]) => ({
       x, w, h, spire, lit: Array.from({ length: 40 }, () => rnd()),
     }));
@@ -269,16 +260,16 @@
       if (k > 0) { c.save(); c.translate(810, 250); c.scale(k, k); if (mark.naturalWidth) { const h = 92, w = h * mark.naturalWidth / mark.naturalHeight; c.drawImage(mark, -w / 2, -126, w, h); } text('WordtoWork', 0, 26, 52, '#fff', 500, 'center'); text('From words to work.', 0, 66, 27, '#fff', 400, 'center'); c.restore(); }
     };
 
-    let shown = -1;
+    let floorPx = -1;
     const s = stage(canvas, (ctx, w, h, time) => {
       c = ctx; now = still ? 25.9 : storyAt(time * SPEED % REAL_LEN);
-      const big = matchMedia('(min-width: 1000px)').matches, lift = big ? 0 : 74, top = big ? 24 : copy.offsetTop + copy.offsetHeight + 10;
+      const big = matchMedia('(min-width: 1000px)').matches, lift = big ? 0 : 40, top = big ? 24 : copy.offsetTop + copy.offsetHeight + 10;
       const k = Math.min(big ? w * .56 / 1000 : w / 900, (h - lift - top) / 880), ox = big ? w - 1000 * k : (w - 900 * k) / 2 - 75 * k, oy = h - lift - 880 * k;
+      // tell the page how tall the floor strip is, so on desktop the copy centres in the wall above it
+      const fl = Math.round(h - oy - 740 * k);
+      if (fl !== floorPx) { floorPx = fl; film.style.setProperty('--floor', fl + 'px'); }
       const env = scenery(w, h, ox, oy, { d: s ? s.d : 1, k });
       calendar(); const nearArm = person(); desk(env); nearArm(); props();
-      const i = CAPS.findIndex(q => now >= q[0] && now < q[1]);
-      if (i !== shown && i >= 0) { cap.replaceChildren(CAPS[i][2], document.createElement('br'), CAPS[i][3]); shown = i; }
-      cap.style.opacity = i < 0 ? 0 : still ? 1 : Math.min(clamp((now - CAPS[i][0]) / .35), clamp((CAPS[i][1] - now) / .35)).toFixed(3);
     }, true);
     mark.onload = () => s.paint(); document.fonts?.ready.then(() => s.paint());
     new ResizeObserver(() => s.paint()).observe(film);

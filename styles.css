@@ -112,9 +112,13 @@ h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
 .promise > div + div { border-left: 1px solid var(--line); }
 .promise dt { color: var(--text-2); font-size: 15px; }
 .promise dd { margin: 4px 0 0; font-size: clamp(1.1rem, 1.5vw, 1.5rem); font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }
-.film__cap { position: absolute; left: var(--pad); bottom: 52px; width: 44%; font-size: clamp(1.15rem, min(1.7vw, 3.4svh), 2rem); line-height: 1.18; letter-spacing: -.025em; }
 .film .film__pause { position: absolute; left: var(--pad); bottom: 8px; margin: 0; padding: 6px 0; font-size: 15px; color: #DCE7F5; }
 :is(.film, .demo, .contact, .wont) :focus-visible { outline-color: #fff; }
+/* Desktop: the copy centres in the wall above the floor strip.
+   --floor is the strip's height, set by scenes.js as the drawing scales. */
+@media (min-width: 1000px) {
+  .film__copy { position: absolute; top: 0; left: 0; bottom: var(--floor, 140px); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-top: 0; padding-bottom: 12px; }
+}
 .app :focus-visible, .start__form :focus-visible { outline-color: var(--blue); }
 
 /* ---------- A small working tool ---------- */
@@ -332,11 +336,10 @@ h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
   .promise { grid-template-columns: 1fr 1fr; }
   .promise > div:nth-child(3) { border-left: 0; }
   .promise > div:nth-child(n+3) { border-top: 1px solid var(--line); }
-  .film { height: auto; min-height: 0; padding-bottom: calc(min(100vw, 720px) + 84px); }
+  .film { height: auto; min-height: 0; padding-bottom: calc(min(100vw, 720px) + 50px); }
   .film__copy { width: auto; padding: 30px var(--pad) 0; }
   .film h1 { font-size: clamp(2.35rem, 7.4vw, 4.2rem); }
   .film__copy a { margin-top: 22px; }
-  .film__cap { width: auto; right: var(--pad); bottom: 46px; }
   .menu { display: block; }
   .scene { height: 54vw; min-height: 0; }
   .ind--trade { grid-column: 1 / -1; } .ind--move { grid-column: span 7; } .ind--pro { grid-column: span 5; }
@@ -372,9 +375,9 @@ h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
   .screen__act { flex-wrap: wrap; } .ships li { grid-template-columns: 1fr; } .ships i { grid-column: 1; }
   .stages li { font-size: 13px; letter-spacing: -.02em; }
   .draft, .screen .ask { margin-inline: 0; } .is-sent .draft { transform: translateX(4%); }
-  .film { padding-bottom: calc(93vw + 80px); }
+  .film { padding-bottom: calc(93vw + 46px); }
   .film__copy { padding-top: 20px; } .film h1 { font-size: 2.15rem; } .film__copy p { margin-top: 14px; font-size: 1.05rem; } .film__copy a { margin-top: 16px; padding: 12px 22px; }
-  .film__cap { bottom: 36px; font-size: 1.02rem; letter-spacing: -.02em; } .film .film__pause { bottom: 2px; }
+  .film .film__pause { bottom: 2px; }
   .people, .facts { grid-template-columns: minmax(0, 1fr); }
   .people > div { min-height: 200px; }
   .split, .svc > div, .start__form, .story, .regions__copy { grid-template-columns: minmax(0, 1fr); }
