@@ -1,5 +1,6 @@
 # Cloudflare Wrangler local cache (account id, project cache, temp builds)
 .wrangler/
+.dist/
 
 # Local backup of the pre-neon theme — not part of the site
 _backup-pre-neon/
@@ -7,6 +8,7 @@ _backup-pre-neon/
 # Environment / secrets
 .env
 .env.*
+!.env.example
 .dev.vars
 
 # Node (if tooling is added later)
