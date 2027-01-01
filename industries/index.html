@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Industries | WordtoWork Tech Lab</title>
+  <meta name="description" content="Software for manufacturing, trading and distribution, logistics and professional services, built around how each one works." />
+  <meta property="og:title" content="Industries | WordtoWork Tech Lab" />
+  <meta property="og:description" content="Software for manufacturing, trading and distribution, logistics and professional services, built around how each one works." />
+  <meta property="og:image" content="/assets/og-neon.png" />
+  <meta name="theme-color" content="#121315" />
+  <link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml" />
+  <script>document.documentElement.classList.add('js');</script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body id="top">
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- Shared SVG defs: the lens mark -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <!-- Neon mark: three cerulean lenses, the final lens in neon rose -->
+      <symbol id="mark" viewBox="0 0 188 110">
+        <g transform="translate(36.88 55) rotate(-24)"><ellipse rx="9.52" ry="44.8" style="fill:var(--mark-1,#007BA7)" fill-opacity=".6"/></g>
+        <g transform="translate(74.96 55) rotate(24)"><ellipse rx="11.76" ry="45.92" style="fill:var(--mark-1,#007BA7)" fill-opacity=".82"/></g>
+        <g transform="translate(113.04 55) rotate(-24)"><ellipse rx="14" ry="47.04" style="fill:var(--mark-2,#0A9FD6)"/></g>
+        <g transform="translate(151.12 55) rotate(24)"><ellipse rx="17.36" ry="49.28" fill="#FF2D95"/></g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="nav">
+    <a class="brand" href="/" aria-label="WordtoWork Tech Lab home"><svg aria-hidden="true"><use href="#mark"/></svg><span translate="no">Word<i>to</i>Work</span></a>
+    <nav aria-label="Primary">
+      <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+      <div class="links" id="links">
+        <a href="/services/">Services</a>
+        <a href="/industries/" aria-current="page">Industries</a>
+        <a href="/work/">Our work</a>
+        <a href="/pledge/">The Pledge</a>
+        <a href="/story/">Our story</a>
+        <a href="/contact/">Start a project</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="industries" id="industries" aria-labelledby="industries-title">
+      <div class="industries__head">
+        <h2 class="big" id="industries-title">Industries we serve</h2>
+        <p class="sub">We know these problems from the inside. Most of them do not need more staff or another spreadsheet; they need one system that everyone trusts.</p>
+      </div>
+      <div class="places">
+        <article class="ind ind--make">
+          <div class="scene"><canvas data-scene="plant" role="img" aria-label="Animation: a truck brings raw material into a plant. It is mixed, filled into cans, packed into boxes and loaded onto another truck, which drives away."></canvas><h3>Manufacturing</h3></div>
+          <ul><li>Inventory that does not match the books</li><li>Production planning</li><li>Batch tracking and quality control</li><li>Sales forecasting</li></ul>
+        </article>
+        <article class="ind ind--trade">
+          <div class="scene"><canvas data-scene="branches" role="img" aria-label="Animation: three distributors send their orders to one tidy stack"></canvas><h3>Trading and distribution</h3></div>
+          <ul><li>Distributor management</li><li>Customer credit monitoring</li><li>Order processing</li><li>Shipment tracking</li><li>Sales dashboards</li><li>Automated customer updates</li></ul>
+        </article>
+        <article class="ind ind--move">
+          <div class="scene"><canvas data-scene="port" role="img" aria-label="Animation: a crane lifts containers off a ship and loads them onto trucks, which drive away"></canvas><h3>Logistics</h3></div>
+          <ul><li>Container and bill-of-lading tracking</li><li>Dispatch planning</li><li>Customs and shipping documents</li><li>ETA and delay alerts</li><li>Proof of delivery</li></ul>
+        </article>
+        <article class="ind ind--pro">
+          <div class="scene"><canvas data-scene="meeting" role="img" aria-label="Animation: a client hands over documents, a consultant reviews them on a screen, hands back one finished report and they shake hands"></canvas><h3>Professional services</h3></div>
+          <ul><li>Client records and portfolios</li><li>Projects and deliverables</li><li>Reports to leadership</li><li>Reading and summarising documents</li><li>Proposals and client presentations</li></ul>
+        </article>
+      </div>
+      <button class="pause" type="button" data-pause>Pause animations</button>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p class="footer__line">From words to work.</p>
+    <nav aria-label="Footer"><a href="/services/">Services</a><a href="/industries/">Industries</a><a href="/work/">Our work</a><a href="/pledge/">The Pledge</a><a href="/story/">Our story</a></nav>
+    <p><a href="mailto:hello@wordtowork.net">hello@wordtowork.net</a><a href="/contact/" data-want="A consultation call">Request a consultation</a></p>
+    <!-- TODO: <a href="https://www.linkedin.com/company/...">LinkedIn</a> -->
+    <!-- TODO before launch: add your registered details, then uncomment.
+    <p>[Legal entity name], Trade Licence No. [number], [Free zone / Emirate]</p>
+    -->
+    <p><span>&copy; <span data-year>2027</span> <span translate="no">WordtoWork Tech Lab</span></span></p>
+    <a href="#top">Back to top</a>
+  </footer>
+
+  <script src="/main.js"></script>
+  <script src="/scenes.js"></script>
+</body>
+</html>

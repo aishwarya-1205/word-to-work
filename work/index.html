@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Our work | WordtoWork Tech Lab</title>
+  <meta name="description" content="Three systems we designed and built: export order and shipment operations, an AI operations assistant and an AI financial-planning workspace." />
+  <meta property="og:title" content="Our work | WordtoWork Tech Lab" />
+  <meta property="og:description" content="Three systems we designed and built: export order and shipment operations, an AI operations assistant and an AI financial-planning workspace." />
+  <meta property="og:image" content="/assets/og-neon.png" />
+  <meta name="theme-color" content="#121315" />
+  <link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml" />
+  <script>document.documentElement.classList.add('js');</script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body id="top">
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- Shared SVG defs: the lens mark -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <!-- Neon mark: three cerulean lenses, the final lens in neon rose -->
+      <symbol id="mark" viewBox="0 0 188 110">
+        <g transform="translate(36.88 55) rotate(-24)"><ellipse rx="9.52" ry="44.8" style="fill:var(--mark-1,#007BA7)" fill-opacity=".6"/></g>
+        <g transform="translate(74.96 55) rotate(24)"><ellipse rx="11.76" ry="45.92" style="fill:var(--mark-1,#007BA7)" fill-opacity=".82"/></g>
+        <g transform="translate(113.04 55) rotate(-24)"><ellipse rx="14" ry="47.04" style="fill:var(--mark-2,#0A9FD6)"/></g>
+        <g transform="translate(151.12 55) rotate(24)"><ellipse rx="17.36" ry="49.28" fill="#FF2D95"/></g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="nav">
+    <a class="brand" href="/" aria-label="WordtoWork Tech Lab home"><svg aria-hidden="true"><use href="#mark"/></svg><span translate="no">Word<i>to</i>Work</span></a>
+    <nav aria-label="Primary">
+      <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+      <div class="links" id="links">
+        <a href="/services/">Services</a>
+        <a href="/industries/">Industries</a>
+        <a href="/work/" aria-current="page">Our work</a>
+        <a href="/pledge/">The Pledge</a>
+        <a href="/story/">Our story</a>
+        <a href="/contact/">Start a project</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="work" id="work" aria-labelledby="work-title">
+      <div class="industries__head">
+        <h2 class="big" id="work-title">Products we have built</h2>
+        <p class="sub">Three systems we designed and built, running in the industries we serve. The screens below are demonstrations with illustrative data, and client names are withheld. Full walkthroughs are available on request.</p>
+      </div>
+
+      <article class="product">
+        <div class="product__text">
+          <p class="for">Built for a lubricants manufacturer and exporter</p>
+          <h3>Export order and shipment operations</h3>
+          <p>Every export order moves through sales, purchase, production, dispatch and accounts in a fixed sequence, with each team signing off its own stage. Shipments are tracked live by container and bill of lading, and customs documents are read automatically instead of retyped.</p>
+          <ul><li>Stage-by-stage order workflow, with hold, cancel and delay reasons</li><li>Live container and bill-of-lading tracking</li><li>Customs declarations read automatically</li><li>ETA and refund reminders</li><li>Roles, teams and a full activity log</li><li>Works on a phone, at the plant or the port</li></ul>
+          <a href="/contact/" data-want="A walkthrough of your work">Ask for a walkthrough</a>
+        </div>
+        <div class="product__stage">
+          <div class="screen" data-orders>
+            <div class="screen__top"><b>EXP-2417</b><span>2 &times; 20ft, finished goods</span></div>
+            <ol class="stages"><li>Sales</li><li>Purchase</li><li>Production</li><li>Dispatch</li><li>Accounts</li></ol>
+            <div class="screen__act"><p aria-live="polite" data-stage-note></p><button type="button" data-sign></button></div>
+            <ul class="ships">
+              <li><b>ABCU 481 2207</b><span>US to CAR</span><i>At sea, ETA 14 Jan</i></li>
+              <li><b>XYZU 903 1184</b><span>Hong Kong to Singapore</span><i>Customs cleared</i></li>
+              <li class="late"><b>DEMU 266 0451</b><span>UAE to Kenya</span><i>Delayed, reason logged</i></li>
+            </ul>
+            <p class="screen__foot">Bill of entry read: 18 fields filled</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="product product--flip">
+        <div class="product__text">
+          <p class="for">Built for a leadership team</p>
+          <h3>AI operations assistant</h3>
+          <p>An AI agent that works across the team&rsquo;s email, calendar and meeting notes. It drafts end-of-day reports and monthly summaries, keeps track of projects and deliverables, and asks for approval before it sends, shares, edits or deletes anything.</p>
+          <ul><li>End-of-day reports and monthly summaries, drafted for you</li><li>Email, calendar and meeting-note integration</li><li>Leadership dashboard of projects, deliverables and leave</li><li>Remembers decisions and context over time</li><li>Your approval before every outgoing action</li></ul>
+          <a href="/contact/" data-want="A walkthrough of your work">Ask for a walkthrough</a>
+        </div>
+        <div class="product__stage">
+          <div class="screen" data-assistant>
+            <p class="ask">Draft today&rsquo;s end-of-day report from my email and meetings.</p>
+            <div class="draft">
+              <b>End-of-day report, 3 Jan</b>
+              <ul><li>Client review: scope signed off</li><li>14 emails sorted, 3 need you</li><li>Tomorrow: vendor demo at 11:00</li></ul>
+            </div>
+            <div class="screen__act"><p aria-live="polite" data-approve-note>Waiting for your approval before sending</p><button type="button" data-approve>Approve and send</button></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="product">
+        <div class="product__text">
+          <p class="for">Built for wealth advisers</p>
+          <h3>AI financial-planning workspace</h3>
+          <p>One workspace for client records, portfolios, net worth and liabilities, with an assistant that answers questions from the client&rsquo;s own data. One click runs a planning pipeline across goals, education, loans, equity compensation and retirement, and produces a goal-based plan as a presentation.</p>
+          <ul><li>Client records, portfolios and liabilities</li><li>Chat with a client&rsquo;s own data</li><li>Goal-based plans generated as slide decks</li><li>Policy documents read and summarised</li></ul>
+          <a href="/contact/" data-want="A walkthrough of your work">Ask for a walkthrough</a>
+        </div>
+        <div class="product__stage">
+          <div class="screen" data-plan>
+            <div class="screen__top"><b>Client 0142</b><span>Net worth 4.82 M</span></div>
+            <ul class="goals">
+              <li style="--v:.78"><span>Children&rsquo;s education, 2031</span><b>78%</b></li>
+              <li style="--v:.52"><span>Retirement, 2045</span><b>52%</b></li>
+              <li style="--v:.64"><span>Home loan prepayment</span><b>64%</b></li>
+            </ul>
+            <div class="deck" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="screen__act"><p aria-live="polite" data-plan-note>Ready to plan across all three goals</p><button type="button" data-make>Make plan</button></div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p class="footer__line">From words to work.</p>
+    <nav aria-label="Footer"><a href="/services/">Services</a><a href="/industries/">Industries</a><a href="/work/">Our work</a><a href="/pledge/">The Pledge</a><a href="/story/">Our story</a></nav>
+    <p><a href="mailto:hello@wordtowork.net">hello@wordtowork.net</a><a href="/contact/" data-want="A consultation call">Request a consultation</a></p>
+    <!-- TODO: <a href="https://www.linkedin.com/company/...">LinkedIn</a> -->
+    <!-- TODO before launch: add your registered details, then uncomment.
+    <p>[Legal entity name], Trade Licence No. [number], [Free zone / Emirate]</p>
+    -->
+    <p><span>&copy; <span data-year>2027</span> <span translate="no">WordtoWork Tech Lab</span></span></p>
+    <a href="#top">Back to top</a>
+  </footer>
+
+  <script src="/main.js"></script>
+  <script src="/scenes.js"></script>
+</body>
+</html>

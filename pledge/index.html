@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Pledge | WordtoWork Tech Lab</title>
+  <meta name="description" content="Five commitments written into every contract: a written assessment within 72 hours, your code in your name, payment against milestones, a live demo every week and agreed exit terms." />
+  <meta property="og:title" content="The Pledge | WordtoWork Tech Lab" />
+  <meta property="og:description" content="Five commitments written into every contract: a written assessment within 72 hours, your code in your name, payment against milestones, a live demo every week and agreed exit terms." />
+  <meta property="og:image" content="/assets/og-neon.png" />
+  <meta name="theme-color" content="#121315" />
+  <link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml" />
+  <script>document.documentElement.classList.add('js');</script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body id="top">
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- Shared SVG defs: the lens mark -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <!-- Neon mark: three cerulean lenses, the final lens in neon rose -->
+      <symbol id="mark" viewBox="0 0 188 110">
+        <g transform="translate(36.88 55) rotate(-24)"><ellipse rx="9.52" ry="44.8" style="fill:var(--mark-1,#007BA7)" fill-opacity=".6"/></g>
+        <g transform="translate(74.96 55) rotate(24)"><ellipse rx="11.76" ry="45.92" style="fill:var(--mark-1,#007BA7)" fill-opacity=".82"/></g>
+        <g transform="translate(113.04 55) rotate(-24)"><ellipse rx="14" ry="47.04" style="fill:var(--mark-2,#0A9FD6)"/></g>
+        <g transform="translate(151.12 55) rotate(24)"><ellipse rx="17.36" ry="49.28" fill="#FF2D95"/></g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="nav">
+    <a class="brand" href="/" aria-label="WordtoWork Tech Lab home"><svg aria-hidden="true"><use href="#mark"/></svg><span translate="no">Word<i>to</i>Work</span></a>
+    <nav aria-label="Primary">
+      <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+      <div class="links" id="links">
+        <a href="/services/">Services</a>
+        <a href="/industries/">Industries</a>
+        <a href="/work/">Our work</a>
+        <a href="/pledge/" aria-current="page">The Pledge</a>
+        <a href="/story/">Our story</a>
+        <a href="/contact/">Start a project</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="pledge" id="pledge" aria-labelledby="pledge-title">
+      <div class="industries__head">
+        <h2 class="big" id="pledge-title">Five commitments, written into every contract</h2>
+        <p class="sub">The <span translate="no">WordtoWork</span> Pledge is attached to every engagement. Your contract sets out exactly how each commitment applies to your project.</p>
+      </div>
+      <ol class="pledges">
+        <li><h3>A written assessment within 72 hours</h3><p>After our first conversation you receive a written assessment of the problem and our recommended approach. Once the scope is agreed, a detailed fixed-price proposal follows: scope, price, timeline and exclusions, in plain language, before you pay anything.</p><p class="term">Price <b>Fixed once scoped</b></p></li>
+        <li><h3>Your code, in your company&rsquo;s name</h3><p>The custom code we write for you lives in a repository your company controls, and cloud accounts and domains are registered to you. You can review every line at any time. Third-party and open-source components stay under their own licences, and each is listed in the contract.</p><p class="term">Ownership <b>Yours</b></p></li>
+        <li><h3>Payment against working milestones</h3><p>Never 100% upfront. Each payment is released against a working, demonstrable part of the system.</p><p class="term">Payment <b>On delivery</b></p></li>
+        <li><h3>A live demo every week</h3><p>A staging link you can open on any device, with a written update on progress, blockers and next steps.</p><p class="term">Visibility <b>Weekly</b></p></li>
+        <li><h3>Exit terms agreed in writing</h3><p>Documentation, credentials and a handover call, on terms set out in the contract before work begins. No lock-in.</p><p class="term">Exit <b>In the contract</b></p></li>
+      </ol>
+    </section>
+
+    <section class="wont" aria-labelledby="wont-title">
+      <h2 id="wont-title">What we will never do</h2>
+      <ul><li>Bill open-ended hours</li><li>Outsource your project without telling you</li><li>Sell you AI you do not need</li><li>Disappear after launch</li></ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p class="footer__line">From words to work.</p>
+    <nav aria-label="Footer"><a href="/services/">Services</a><a href="/industries/">Industries</a><a href="/work/">Our work</a><a href="/pledge/">The Pledge</a><a href="/story/">Our story</a></nav>
+    <p><a href="mailto:hello@wordtowork.net">hello@wordtowork.net</a><a href="/contact/" data-want="A consultation call">Request a consultation</a></p>
+    <!-- TODO: <a href="https://www.linkedin.com/company/...">LinkedIn</a> -->
+    <!-- TODO before launch: add your registered details, then uncomment.
+    <p>[Legal entity name], Trade Licence No. [number], [Free zone / Emirate]</p>
+    -->
+    <p><span>&copy; <span data-year>2027</span> <span translate="no">WordtoWork Tech Lab</span></span></p>
+    <a href="#top">Back to top</a>
+  </footer>
+
+  <script src="/main.js"></script>
+  <script src="/scenes.js"></script>
+</body>
+</html>

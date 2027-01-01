@@ -5,8 +5,10 @@
 
   /* ---------- Loader ----------
      The lenses rise and tilt into the W (CSS) while the count runs to 100;
-     then the screen wipes up and the film starts from its first frame. */
-  {
+     then the screen wipes up and the film starts from its first frame.
+     It plays once a visit: the head script leaves is-loading off after that. */
+  if ($('.loader') && !document.documentElement.classList.contains('is-loading')) $('.loader').remove();
+  else if ($('.loader')) {
     const root = document.documentElement, loader = $('.loader'), count = $('.loader__count');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const t0 = performance.now(), MS = reduce ? 200 : 3000;
@@ -26,8 +28,15 @@
 
   $('[data-year]').textContent = new Date().getFullYear();
 
-  /* ---------- The demo: a working stock book ---------- */
+  /* ---------- Old links to sections of the one-page site go to their pages now ---------- */
   {
+    const moved = { services: '/services/', industries: '/industries/', work: '/work/', pledge: '/pledge/', wont: '/pledge/', story: '/story/', about: '/story/', contact: '/contact/' };
+    const id = location.hash.slice(1);
+    if (moved[id] && !document.getElementById(id)) location.replace(moved[id]);
+  }
+
+  /* ---------- The demo: a working stock book ---------- */
+  if ($('[data-rows]')) {
     const START = [
       ['Oil, 20 L', 14, 64, 8], ['Fuel, 20 L', 9, 38, 8], ['Phone', 5, 240, 4],
       ['T-shirt', 22, 12, 10], ['Steel sheet', 6, 81, 6], ['Coffee, 1 kg', 17, 21, 8],
@@ -72,7 +81,7 @@
   }
 
   /* ---------- Common problems: start the message, and say what it usually means ---------- */
-  {
+  if ($('.picks')) {
     const box = $('#f-words'), cover = $('.cover'), picks = $$('.picks button');
     picks.forEach(b => b.addEventListener('click', () => {
       const now = box.value.trim();
@@ -89,7 +98,7 @@
   /* ---------- Services: open and close smoothly, one at a time ----------
      Native <details> snap; here the height eases and the text fades in.
      Without JavaScript they still work as a plain accordion. */
-  {
+  if ($('.svc')) {
     const items = $$('.svc'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const EASE = 'cubic-bezier(.2, .8, .2, 1)', h = d => d.getBoundingClientRect().height;
     const run = (d, from, to, done) => {
@@ -146,14 +155,14 @@
   }
 
   /* ---------- Our story: each line settles in as it reaches the reader ---------- */
-  {
+  if ($('.story')) {
     const lines = $$('.story [data-line]');
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
     lines.forEach(l => io.observe(l));
   }
 
   /* ---------- Tagline: the circle is drawn round "problems" when it comes into view ---------- */
-  {
+  if ($('.love')) {
     const love = $('.love');
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { love.classList.add('in'); io.disconnect(); } }, { threshold: .45 });
     io.observe(love);
@@ -166,7 +175,7 @@
      markets we serve, and pulses run along them. The globe and its dots are
      drawn once to an offscreen canvas; only the arcs move. It runs only while on
      screen, and reduced motion gets a still frame. */
-  {
+  if ($('.globe')) {
     const wrap = $('.globe');
     const cv = $('.globe__canvas'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const g = cv.getContext('2d');
@@ -439,30 +448,31 @@
     addEventListener('keydown', e => { if (e.key === 'Escape' && links.classList.contains('is-open')) { open(false); btn.focus(); } });
   }
 
-  /* ---------- "Ask for a walkthrough" fills in the form's request ---------- */
-  $$('[data-want]').forEach(a => a.addEventListener('click', () => { $('#f-want').value = a.dataset.want; }));
+  /* ---------- "Ask for a walkthrough" fills in the form's request ----------
+     On the contact page it is set at once; from any other page it is carried
+     over and filled in when the contact page opens. */
+  const carry = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} };
+  $$('[data-want]').forEach(a => a.addEventListener('click', e => {
+    if ($('#f-want')) { e.preventDefault(); $('#f-want').value = a.dataset.want; $('#contact').scrollIntoView(); }
+    else carry('w2w-want', a.dataset.want);
+  }));
 
   /* ---------- "Something else?" carries the visitor's own words into the enquiry ---------- */
-  {
-    const wish = $('.wish'), input = $('#wish'), note = $('#wish-note'), words = $('#f-words');
-    let added = '';
+  if ($('.wish')) {
+    const wish = $('.wish'), input = $('#wish'), note = $('#wish-note');
     const warn = on => { input.classList.toggle('is-invalid', on); input.setAttribute('aria-invalid', on); note.hidden = !on; note.textContent = on ? 'Type what you want first.' : ''; };
     input.addEventListener('input', () => { if (input.value.trim()) warn(false); });
     wish.addEventListener('submit', e => {
       e.preventDefault();
       const text = input.value.trim(); warn(!text);
       if (!text) return input.focus();
-      const line = `I want: ${text}`, now = words.value.trim();
-      // a second go replaces the first; anything else already written is kept
-      words.value = added && now.includes(added) ? now.replace(added, () => line) : now ? `${now}\n\n${line}` : line;
-      added = line; words.classList.remove('is-invalid');
-      $('#f-want').value = 'A general question answered';
-      $('#contact').scrollIntoView(); words.focus({ preventScroll: true });
+      carry('w2w-words', `I want: ${text}`); carry('w2w-want', 'A general question answered');
+      location.href = '/contact/';
     });
   }
 
   /* ---------- Product demonstrations (illustrative data) ---------- */
-  {
+  if ($('[data-orders]')) {
     // export order: each team signs off its own stage
     const box = $('[data-orders]'), steps = $$('.stages li', box), note = $('[data-stage-note]', box), btn = $('[data-sign]', box);
     let at = 2;
@@ -475,12 +485,12 @@
     btn.addEventListener('click', () => { at = at >= steps.length ? 0 : at + 1; draw(); });
     draw();
   }
-  {
+  if ($('[data-assistant]')) {
     // assistant: nothing goes out until someone approves it
     const box = $('[data-assistant]'), note = $('[data-approve-note]', box), btn = $('[data-approve]', box), first = note.textContent;
     btn.addEventListener('click', () => { const sent = box.classList.toggle('is-sent'); note.textContent = sent ? 'Approved by you, and sent' : first; btn.textContent = sent ? 'Start again' : 'Approve and send'; });
   }
-  {
+  if ($('[data-plan]')) {
     // planning: one click deals out the slides
     const box = $('[data-plan]'), note = $('[data-plan-note]', box), btn = $('[data-make]', box), first = note.textContent;
     btn.addEventListener('click', () => { const made = box.classList.toggle('is-made'); note.textContent = made ? 'Goal plan.pptx, 18 slides' : first; btn.textContent = made ? 'Start again' : 'Make plan'; });
@@ -488,8 +498,19 @@
     else box.classList.add('is-seen');
   }
 
-  /* ---------- Contact form (mailto fallback — wire to your backend/CRM) ---------- */
+  /* ---------- Contact form ----------
+     Sent straight to our inbox through Web3Forms when the form carries an access
+     key (data-key). Without a key, or if sending fails, the visitor's email app
+     opens with the message ready, so no enquiry is lost. */
   const form = $('.start__form');
+  if (form) {
+  // carried over from "Ask for a walkthrough" or "Something else?" on another page
+  {
+    let want = null, words = null;
+    try { want = sessionStorage.getItem('w2w-want'); words = sessionStorage.getItem('w2w-words'); sessionStorage.removeItem('w2w-want'); sessionStorage.removeItem('w2w-words'); } catch (e) {}
+    if (want && [...form.want.options].some(o => o.text === want)) form.want.value = want;
+    if (words) { form.words.value = words; form.words.focus({ preventScroll: true }); }
+  }
   form.addEventListener('submit', e => {
     e.preventDefault();
     const words = form.words, email = form.email, note = $('.start__note', form);
@@ -500,8 +521,24 @@
       (words.value.trim() ? email : words).focus();
       return;
     }
+    const subject = `${form.want.value} (website enquiry)`;
     const body = `${words.value}\n\nRequest: ${form.want.value}\nIndustry: ${form.industry.value}\nRegion: ${form.region.value}\nReply to: ${email.value}`;
-    location.href = `mailto:hello@wordtowork.net?subject=${encodeURIComponent(form.want.value + ' (website enquiry)')}&body=${encodeURIComponent(body)}`;
-    note.textContent = 'Your email app should now be open with the message ready to send. If not, write to hello@wordtowork.net.';
+    const byMail = lead => {
+      location.href = `mailto:hello@wordtowork.net?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      note.textContent = `${lead}Your email app should now be open with the message ready to send. If not, write to hello@wordtowork.net.`;
+    };
+    const key = form.dataset.key, btn = $('button[type="submit"]', form);
+    if (!key) return byMail('');
+    const done = () => { form.reset(); $('.cover', form).hidden = true; note.textContent = 'Thank you. Your enquiry has reached us, and one of the founders will reply within 72 hours.'; };
+    if (form.botcheck.checked) return done();  // a bot filled the hidden box: pretend, send nothing
+    btn.disabled = true; btn.textContent = 'Sending…'; note.textContent = '';
+    fetch('https://api.web3forms.com/submit', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ access_key: key, subject, from_name: 'WordtoWork website', replyto: email.value, email: email.value,
+        message: words.value, request: form.want.value, industry: form.industry.value, region: form.region.value })
+    }).then(r => r.json().then(d => { if (!r.ok || !d.success) throw new Error(d.message || r.status); }))
+      .then(done, () => byMail('We could not send it from here just now. '))
+      .finally(() => { btn.disabled = false; btn.textContent = 'Send enquiry'; });
   });
+  }
 })();

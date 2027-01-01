@@ -82,7 +82,7 @@
   };
 
   /* ---------- 1. The film: one office, one owner, 28 seconds ---------- */
-  {
+  if ($('.film__art')) {
     const canvas = $('.film__art'), film = $('.film'), copy = $('.film__copy');
     const LEN = 28, SPEED = .86, rnd = seeded(31), FONT = '"Host Grotesk", sans-serif';
     const mark = new Image(); mark.src = 'assets/mark-neon.svg';
@@ -276,7 +276,7 @@
   }
 
   /* ---------- 2. Logistics: a crane lifts containers off a ship and onto trucks ---------- */
-  {
+  if ($('[data-scene="port"]')) {
     const canvas = $('[data-scene="port"]'), LOAD = 6, LOOP = LOAD * 4 + 3, W = 165, H = 84, DECK = -76, BED = -58, TRUCK = 448;
     const NAVY = '#10294D', STEEL = '#F4F6F8', GREY = '#B9C9DE', INK = '#0B1B33';
     // where each container waits on the ship; the top row goes first
@@ -338,7 +338,7 @@
   }
 
   /* ---------- 3. Manufacturing: material comes in, is made, packed, dispatched and driven away ---------- */
-  {
+  if ($('[data-scene="plant"]')) {
     const canvas = $('[data-scene="plant"]'), BEAT = 1.25, GROUND = 560, OIL = '#E9A814', INK = '#15171A', NAVY = '#10294D';
     const CAN = 380, FLOOR = 500; // the heights of the two belts
     const step = f => inOut(clamp(f / .45)); // belts move for part of each beat, then wait
@@ -452,7 +452,7 @@
   }
 
   /* ---------- 4. Trading: three distributors send their orders to one stack ---------- */
-  {
+  if ($('[data-scene="branches"]')) {
     const canvas = $('[data-scene="branches"]');
     const shops = [{ x: -5.6, z: .7, c: '#FF8A1F', o: 0 }, { x: -3.1, z: -3.9, c: '#FF3D94', o: .37 }, { x: 1.2, z: -5.3, c: '#B6F03C', o: .7 }];
     stage(canvas, (c, w, h, time) => {
@@ -479,7 +479,7 @@
   }
 
   /* ---------- 5. Professional services: a client's papers are reviewed and come back as one report ---------- */
-  {
+  if ($('[data-scene="meeting"]')) {
     const canvas = $('[data-scene="meeting"]'), title = canvas.nextElementSibling, LOOP = 14.5;
     const NAVY = '#10294D', BLUE = '#1B5FB4', PINK = '#FF3D94', INK = '#15171A', PALE = '#C3CDDA';
     const part = (t, a, b) => inOut(clamp((t - a) / (b - a)));

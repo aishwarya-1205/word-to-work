@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Start a project | WordtoWork Tech Lab</title>
+  <meta name="description" content="Tell us what you need to solve. One of the founders reads every message, and you receive a written assessment within 72 hours." />
+  <meta property="og:title" content="Start a project | WordtoWork Tech Lab" />
+  <meta property="og:description" content="Tell us what you need to solve. One of the founders reads every message, and you receive a written assessment within 72 hours." />
+  <meta property="og:image" content="/assets/og-neon.png" />
+  <meta name="theme-color" content="#121315" />
+  <link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml" />
+  <script>document.documentElement.classList.add('js');</script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body id="top">
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- Shared SVG defs: the lens mark -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <!-- Neon mark: three cerulean lenses, the final lens in neon rose -->
+      <symbol id="mark" viewBox="0 0 188 110">
+        <g transform="translate(36.88 55) rotate(-24)"><ellipse rx="9.52" ry="44.8" style="fill:var(--mark-1,#007BA7)" fill-opacity=".6"/></g>
+        <g transform="translate(74.96 55) rotate(24)"><ellipse rx="11.76" ry="45.92" style="fill:var(--mark-1,#007BA7)" fill-opacity=".82"/></g>
+        <g transform="translate(113.04 55) rotate(-24)"><ellipse rx="14" ry="47.04" style="fill:var(--mark-2,#0A9FD6)"/></g>
+        <g transform="translate(151.12 55) rotate(24)"><ellipse rx="17.36" ry="49.28" fill="#FF2D95"/></g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="nav">
+    <a class="brand" href="/" aria-label="WordtoWork Tech Lab home"><svg aria-hidden="true"><use href="#mark"/></svg><span translate="no">Word<i>to</i>Work</span></a>
+    <nav aria-label="Primary">
+      <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+      <div class="links" id="links">
+        <a href="/services/">Services</a>
+        <a href="/industries/">Industries</a>
+        <a href="/work/">Our work</a>
+        <a href="/pledge/">The Pledge</a>
+        <a href="/story/">Our story</a>
+        <a href="/contact/" aria-current="page">Start a project</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="split contact" id="contact">
+      <div>
+        <h2 class="big">Tell us what you need to solve</h2>
+        <p>One of the founders will read your message personally. Within 72 hours you receive a written assessment. Once the scope is agreed, a detailed fixed-price proposal follows.</p>
+        <p>Prefer to talk first? Choose a consultation call in the form. A company profile is available on request.</p>
+        <p>Prefer email? <a href="mailto:hello@wordtowork.net">hello@wordtowork.net</a></p>
+      </div>
+      <form class="start__form" novalidate data-key="">
+        <input class="hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <div class="f"><label for="f-words">What problem are you trying to solve?</label>
+          <textarea id="f-words" name="words" rows="4" required placeholder="We make industrial lubricants. Stock in the plant never matches accounts, and costing each batch takes days."></textarea>
+          <div class="picks" role="group" aria-label="Start from a common problem">
+            <button type="button" data-cover="That usually means a custom ERP.">Our stock never matches the accounts.</button>
+            <button type="button" data-cover="That usually means business process automation.">Staff type the same data into several systems.</button>
+            <button type="button" data-cover="That usually means an AI assistant, if it would pay off.">My team spends hours reading and replying.</button>
+            <button type="button" data-cover="That usually means a project recovery.">Our developer left and nobody can find the code.</button>
+          </div>
+          <p class="cover" aria-live="polite" hidden></p></div>
+        <div class="f"><label for="f-email">Work email</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" required /></div>
+        <div class="f"><label for="f-want">I would like</label>
+          <select id="f-want" name="want"><option>A written assessment</option><option>A consultation call</option><option>A walkthrough of your work</option><option>A general question answered</option></select></div>
+        <div class="f"><label for="f-industry">Industry</label>
+          <select id="f-industry" name="industry"><option>Manufacturing</option><option>Trading and distribution</option><option>Logistics</option><option>Professional services</option><option>Other</option></select></div>
+        <div class="f"><label for="f-region">Region</label>
+          <select id="f-region" name="region"><option>Asia</option><option>Middle East</option><option>Europe</option><option>Africa</option><option>North America</option><option>Australia and New Zealand</option><option>Latin America</option></select></div>
+        <button class="btn" type="submit">Send enquiry</button>
+        <p class="start__note" aria-live="polite">No sales calls unless you ask, and no newsletter.</p>
+        <p class="privacy">We use your details only to reply to this enquiry. We do not share them, and we will delete them on request.</p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p class="footer__line">From words to work.</p>
+    <nav aria-label="Footer"><a href="/services/">Services</a><a href="/industries/">Industries</a><a href="/work/">Our work</a><a href="/pledge/">The Pledge</a><a href="/story/">Our story</a></nav>
+    <p><a href="mailto:hello@wordtowork.net">hello@wordtowork.net</a><a href="/contact/" data-want="A consultation call">Request a consultation</a></p>
+    <!-- TODO: <a href="https://www.linkedin.com/company/...">LinkedIn</a> -->
+    <!-- TODO before launch: add your registered details, then uncomment.
+    <p>[Legal entity name], Trade Licence No. [number], [Free zone / Emirate]</p>
+    -->
+    <p><span>&copy; <span data-year>2027</span> <span translate="no">WordtoWork Tech Lab</span></span></p>
+    <a href="#top">Back to top</a>
+  </footer>
+
+  <script src="/main.js"></script>
+  <script src="/scenes.js"></script>
+</body>
+</html>

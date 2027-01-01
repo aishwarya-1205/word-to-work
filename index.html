@@ -7,15 +7,18 @@
   <meta name="description" content="Custom ERP, business process automation and AI for manufacturing, trading and growing businesses. A written assessment within 72 hours, fixed-price proposals, weekly demos and custom code held in your company's name." />
   <meta property="og:title" content="WordtoWork Tech Lab | We love problems." />
   <meta property="og:description" content="Custom software and AI for manufacturing, trading and growing businesses. Delivered on written terms, with the code in your name." />
-  <meta property="og:image" content="assets/og-neon.png" />
+  <meta property="og:image" content="/assets/og-neon.png" />
   <meta name="theme-color" content="#121315" />
-  <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml" />
-  <script>document.documentElement.classList.add('js', 'is-loading');</script>
+  <link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml" />
+  <script>
+    /* the loader plays once a visit, on the first page seen */
+    (r => { r.classList.add('js'); let seen; try { seen = sessionStorage.getItem('w2w-seen'); sessionStorage.setItem('w2w-seen', '1'); } catch (e) {} if (!seen) r.classList.add('is-loading'); })(document.documentElement);
+  </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="/styles.css" />
 </head>
 <body id="top">
   <!-- Loader: the four lenses rise, then tilt into the W -->
@@ -41,16 +44,16 @@
   </svg>
 
   <header class="nav">
-    <a class="brand" href="#top" aria-label="WordtoWork Tech Lab home"><svg aria-hidden="true"><use href="#mark"/></svg><span translate="no">Word<i>to</i>Work</span></a>
+    <a class="brand" href="/" aria-label="WordtoWork Tech Lab home"><svg aria-hidden="true"><use href="#mark"/></svg><span translate="no">Word<i>to</i>Work</span></a>
     <nav aria-label="Primary">
       <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
       <div class="links" id="links">
-        <a href="#services">Services</a>
-        <a href="#industries">Industries</a>
-        <a href="#work">Our work</a>
-        <a href="#pledge">The Pledge</a>
-        <a href="#story">Our story</a>
-        <a href="#contact">Start a project</a>
+        <a href="/services/">Services</a>
+        <a href="/industries/">Industries</a>
+        <a href="/work/">Our work</a>
+        <a href="/pledge/">The Pledge</a>
+        <a href="/story/">Our story</a>
+        <a href="/contact/">Start a project</a>
       </div>
     </nav>
   </header>
@@ -62,7 +65,7 @@
       <div class="film__copy">
         <h1>Custom business software, delivered on written terms and owned by you.</h1>
         <p>Custom software and AI for manufacturing, trading and growing businesses. We turn complex operations into simple, intelligent systems, with transparent pricing, measurable progress and the code in your name.</p>
-        <div class="film__cta"><a href="#contact">Start a project</a><a class="film__link" href="#pledge">Read the Pledge</a></div>
+        <div class="film__cta"><a href="/contact/">Start a project</a><a class="film__link" href="/pledge/">Read the Pledge</a></div>
       </div>
       <button class="pause film__pause" type="button" data-pause>Pause animations</button>
     </section>
@@ -73,61 +76,6 @@
       <div><dt>Progress</dt><dd>Live demo every week</dd></div>
       <div><dt>Custom code</dt><dd>In your company&rsquo;s name</dd></div>
     </dl>
-
-    <section class="split" id="services">
-      <h2>What we build</h2>
-      <div>
-        <p class="sub">Three core services for companies that make, move and sell goods. Each is delivered as working software, built on accounts your company controls.</p>
-        <details class="svc" name="service" open>
-          <summary>Custom ERP for manufacturing, quality excellence and inventory management</summary>
-          <div><div><p>One system that runs the plant from raw material to dispatch: production, quality and inventory in a single place, built around how your shop floor, quality team and warehouse actually work.</p><p>Quality is built into every step, not checked at the end. Each batch carries its inspections, test results and approvals, so a problem can be traced to its source in minutes, and stock, costs and the books always agree.</p><p>Suited to you if stock does not match between the warehouse and the books, quality records live in files and spreadsheets, or tracing a batch back takes days.</p></div><ul><li>Production planning and work orders</li><li>Raw material consumption against the bill of materials</li><li>Quality checks at receipt, in process and before dispatch</li><li>Batch and lot traceability, from supplier to customer</li><li>Non-conformance, corrective action and audit trails</li><li>Multi-location inventory with barcode tracking</li><li>Reorder levels, stock ageing and expiry alerts</li><li>Product costing and management reports</li></ul></div>
-        </details>
-        <details class="svc" name="service">
-          <summary>Business process automation</summary>
-          <div><div><p>Orders, approvals, documents and reminders move between teams and systems on their own, with a record of who did what and when.</p><p>Suited to you if staff retype the same data into several systems, or orders wait in someone&rsquo;s inbox for a sign-off.</p></div><ul><li>Order-to-dispatch workflows with sign-offs</li><li>Approval routing and alerts</li><li>Data sync between the tools you already use</li><li>Reading invoices and customs documents</li><li>Automatic updates to customers</li><li>Audit logs and failure alerts</li></ul></div>
-        </details>
-        <details class="svc" name="service">
-          <summary>AI-integrated business solutions</summary>
-          <div><div><p>AI built into your systems for defined tasks, measured and supervised, using only your data. We start with a candid view of where it will pay off, and where it will not.</p><p>Suited to you if your team spends hours reading, sorting, summarising or replying.</p></div><ul><li>Assistants that answer from your own records</li><li>Agents that draft reports and ask before acting</li><li>Document and invoice reading</li><li>Forecasting from your sales history</li><li>Customer and WhatsApp support</li></ul></div>
-        </details>
-        <div class="also">
-          <h3>Also available, where it fits the project</h3>
-          <ul><li>Custom CRM</li><li>Dashboards and analytics</li><li>Websites and client portals</li><li>Mobile apps for field and delivery staff</li><li>Recovery of stalled software projects</li></ul>
-          <form class="wish" novalidate>
-            <label for="wish">Something else? Tell us what you want.</label>
-            <div class="wish__row"><input id="wish" type="text" maxlength="300" autocomplete="off" placeholder="Such as a payroll system" aria-describedby="wish-note" /><button class="btn" type="submit">Add to my enquiry</button></div>
-            <p id="wish-note" aria-live="polite" hidden></p>
-          </form>
-          <a href="#contact" data-want="A general question answered">Ask about any of these</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="industries" id="industries" aria-labelledby="industries-title">
-      <div class="industries__head">
-        <h2 class="big" id="industries-title">Industries we serve</h2>
-        <p class="sub">We know these problems from the inside. Most of them do not need more staff or another spreadsheet; they need one system that everyone trusts.</p>
-      </div>
-      <div class="places">
-        <article class="ind ind--make">
-          <div class="scene"><canvas data-scene="plant" role="img" aria-label="Animation: a truck brings raw material into a plant. It is mixed, filled into cans, packed into boxes and loaded onto another truck, which drives away."></canvas><h3>Manufacturing</h3></div>
-          <ul><li>Inventory that does not match the books</li><li>Production planning</li><li>Batch tracking and quality control</li><li>Sales forecasting</li></ul>
-        </article>
-        <article class="ind ind--trade">
-          <div class="scene"><canvas data-scene="branches" role="img" aria-label="Animation: three distributors send their orders to one tidy stack"></canvas><h3>Trading and distribution</h3></div>
-          <ul><li>Distributor management</li><li>Customer credit monitoring</li><li>Order processing</li><li>Shipment tracking</li><li>Sales dashboards</li><li>Automated customer updates</li></ul>
-        </article>
-        <article class="ind ind--move">
-          <div class="scene"><canvas data-scene="port" role="img" aria-label="Animation: a crane lifts containers off a ship and loads them onto trucks, which drive away"></canvas><h3>Logistics</h3></div>
-          <ul><li>Container and bill-of-lading tracking</li><li>Dispatch planning</li><li>Customs and shipping documents</li><li>ETA and delay alerts</li><li>Proof of delivery</li></ul>
-        </article>
-        <article class="ind ind--pro">
-          <div class="scene"><canvas data-scene="meeting" role="img" aria-label="Animation: a client hands over documents, a consultant reviews them on a screen, hands back one finished report and they shake hands"></canvas><h3>Professional services</h3></div>
-          <ul><li>Client records and portfolios</li><li>Projects and deliverables</li><li>Reports to leadership</li><li>Reading and summarising documents</li><li>Proposals and client presentations</li></ul>
-        </article>
-      </div>
-      <button class="pause" type="button" data-pause>Pause animations</button>
-    </section>
 
     <section class="demo" id="demo" aria-labelledby="demo-title">
       <div class="demo__intro">
@@ -151,128 +99,13 @@
       </div>
     </section>
 
-    <section class="work" id="work" aria-labelledby="work-title">
-      <div class="industries__head">
-        <h2 class="big" id="work-title">Products we have built</h2>
-        <p class="sub">Three systems we designed and built, running in the industries we serve. The screens below are demonstrations with illustrative data, and client names are withheld. Full walkthroughs are available on request.</p>
-      </div>
-
-      <article class="product">
-        <div class="product__text">
-          <p class="for">Built for a lubricants manufacturer and exporter</p>
-          <h3>Export order and shipment operations</h3>
-          <p>Every export order moves through sales, purchase, production, dispatch and accounts in a fixed sequence, with each team signing off its own stage. Shipments are tracked live by container and bill of lading, and customs documents are read automatically instead of retyped.</p>
-          <ul><li>Stage-by-stage order workflow, with hold, cancel and delay reasons</li><li>Live container and bill-of-lading tracking</li><li>Customs declarations read automatically</li><li>ETA and refund reminders</li><li>Roles, teams and a full activity log</li><li>Works on a phone, at the plant or the port</li></ul>
-          <a href="#contact" data-want="A walkthrough of your work">Ask for a walkthrough</a>
-        </div>
-        <div class="product__stage">
-          <div class="screen" data-orders>
-            <div class="screen__top"><b>EXP-2417</b><span>2 &times; 20ft, finished goods</span></div>
-            <ol class="stages"><li>Sales</li><li>Purchase</li><li>Production</li><li>Dispatch</li><li>Accounts</li></ol>
-            <div class="screen__act"><p aria-live="polite" data-stage-note></p><button type="button" data-sign></button></div>
-            <ul class="ships">
-              <li><b>ABCU 481 2207</b><span>US to CAR</span><i>At sea, ETA 14 Jan</i></li>
-              <li><b>XYZU 903 1184</b><span>Hong Kong to Singapore</span><i>Customs cleared</i></li>
-              <li class="late"><b>DEMU 266 0451</b><span>UAE to Kenya</span><i>Delayed, reason logged</i></li>
-            </ul>
-            <p class="screen__foot">Bill of entry read: 18 fields filled</p>
-          </div>
-        </div>
-      </article>
-
-      <article class="product product--flip">
-        <div class="product__text">
-          <p class="for">Built for a leadership team</p>
-          <h3>AI operations assistant</h3>
-          <p>An AI agent that works across the team&rsquo;s email, calendar and meeting notes. It drafts end-of-day reports and monthly summaries, keeps track of projects and deliverables, and asks for approval before it sends, shares, edits or deletes anything.</p>
-          <ul><li>End-of-day reports and monthly summaries, drafted for you</li><li>Email, calendar and meeting-note integration</li><li>Leadership dashboard of projects, deliverables and leave</li><li>Remembers decisions and context over time</li><li>Your approval before every outgoing action</li></ul>
-          <a href="#contact" data-want="A walkthrough of your work">Ask for a walkthrough</a>
-        </div>
-        <div class="product__stage">
-          <div class="screen" data-assistant>
-            <p class="ask">Draft today&rsquo;s end-of-day report from my email and meetings.</p>
-            <div class="draft">
-              <b>End-of-day report, 3 Jan</b>
-              <ul><li>Client review: scope signed off</li><li>14 emails sorted, 3 need you</li><li>Tomorrow: vendor demo at 11:00</li></ul>
-            </div>
-            <div class="screen__act"><p aria-live="polite" data-approve-note>Waiting for your approval before sending</p><button type="button" data-approve>Approve and send</button></div>
-          </div>
-        </div>
-      </article>
-
-      <article class="product">
-        <div class="product__text">
-          <p class="for">Built for wealth advisers</p>
-          <h3>AI financial-planning workspace</h3>
-          <p>One workspace for client records, portfolios, net worth and liabilities, with an assistant that answers questions from the client&rsquo;s own data. One click runs a planning pipeline across goals, education, loans, equity compensation and retirement, and produces a goal-based plan as a presentation.</p>
-          <ul><li>Client records, portfolios and liabilities</li><li>Chat with a client&rsquo;s own data</li><li>Goal-based plans generated as slide decks</li><li>Policy documents read and summarised</li></ul>
-          <a href="#contact" data-want="A walkthrough of your work">Ask for a walkthrough</a>
-        </div>
-        <div class="product__stage">
-          <div class="screen" data-plan>
-            <div class="screen__top"><b>Client 0142</b><span>Net worth 4.82 M</span></div>
-            <ul class="goals">
-              <li style="--v:.78"><span>Children&rsquo;s education, 2031</span><b>78%</b></li>
-              <li style="--v:.52"><span>Retirement, 2045</span><b>52%</b></li>
-              <li style="--v:.64"><span>Home loan prepayment</span><b>64%</b></li>
-            </ul>
-            <div class="deck" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="screen__act"><p aria-live="polite" data-plan-note>Ready to plan across all three goals</p><button type="button" data-make>Make plan</button></div>
-          </div>
-        </div>
-      </article>
-    </section>
-
-    <section class="pledge" id="pledge" aria-labelledby="pledge-title">
-      <div class="industries__head">
-        <h2 class="big" id="pledge-title">Five commitments, written into every contract</h2>
-        <p class="sub">The <span translate="no">WordtoWork</span> Pledge is attached to every engagement. Your contract sets out exactly how each commitment applies to your project.</p>
-      </div>
-      <ol class="pledges">
-        <li><h3>A written assessment within 72 hours</h3><p>After our first conversation you receive a written assessment of the problem and our recommended approach. Once the scope is agreed, a detailed fixed-price proposal follows: scope, price, timeline and exclusions, in plain language, before you pay anything.</p><p class="term">Price <b>Fixed once scoped</b></p></li>
-        <li><h3>Your code, in your company&rsquo;s name</h3><p>The custom code we write for you lives in a repository your company controls, and cloud accounts and domains are registered to you. You can review every line at any time. Third-party and open-source components stay under their own licences, and each is listed in the contract.</p><p class="term">Ownership <b>Yours</b></p></li>
-        <li><h3>Payment against working milestones</h3><p>Never 100% upfront. Each payment is released against a working, demonstrable part of the system.</p><p class="term">Payment <b>On delivery</b></p></li>
-        <li><h3>A live demo every week</h3><p>A staging link you can open on any device, with a written update on progress, blockers and next steps.</p><p class="term">Visibility <b>Weekly</b></p></li>
-        <li><h3>Exit terms agreed in writing</h3><p>Documentation, credentials and a handover call, on terms set out in the contract before work begins. No lock-in.</p><p class="term">Exit <b>In the contract</b></p></li>
-      </ol>
-    </section>
-
-    <section class="wont" aria-labelledby="wont-title">
-      <h2 id="wont-title">What we will never do</h2>
-      <ul><li>Bill open-ended hours</li><li>Outsource your project without telling you</li><li>Sell you AI you do not need</li><li>Disappear after launch</li></ul>
-    </section>
-
-    <!-- OUR STORY -->
-    <section class="story" id="story" aria-labelledby="story-title">
-      <h2 id="story-title" data-line>Our story</h2>
-      <p class="story__open" data-line>For nearly thirty years, we watched good businesses lose to bad software.</p>
-      <div class="story__body">
-        <p data-line>It started on the factory floor: in plants, warehouses and distributor offices, where the real work carries on long after the front office has gone home.</p>
-        <p data-line>We saw owners who knew their business better than anyone sign with whoever sounded the most sure. They paid upfront, and they waited. Months of promises, no demo, and in the end a system nobody used, or code they could not even reach.</p>
-        <p data-line>We saw teams stay late, again, to make the stock count match the books by hand.</p>
-        <p data-line>Then the conversation changed. One of us had spent nearly three decades in outsourcing, complex manufacturing, quality excellence, sales and marketing, and complex inventory management. Alongside came a technology team of domain experts in AI, enterprise-grade systems and system architecture. For the first time, the people who knew the problem and the people who could build the answer sat at the same table.</p>
-        <p data-line><span translate="no">WordtoWork</span> is what came out of those conversations. A company that writes every promise down, shows you working software every week and leaves the code in your name, because that is exactly how we would want to be treated.</p>
-      </div>
-      <p class="story__close" data-line>Your words. Our work. <span>Nothing lost in between.</span></p>
-    </section>
-
-    <section class="split family" id="about">
-      <h2>Who you work with</h2>
-      <div>
-        <div class="people">
-          <div><p class="for">About 30 years in industry</p><h3>The operator</h3><p>Outsourcing, complex manufacturing, quality excellence, sales and marketing, and complex inventory management.</p></div>
-          <div><p class="for">AI, enterprise systems and architecture</p><h3>The tech team</h3><p>Domain experts in AI, enterprise-grade systems and system architecture, building secure, scalable software for operations, trading and finance, from document reading to AI agents and forecasting.</p></div>
-        </div>
-        <div class="mission"><h3>Our mission</h3><p class="lead">To give growing manufacturers and traders the kind of systems large companies rely on, built around how they actually work, at a pace and price they can plan for. The founders stay on your project from the first call to handover.</p></div>
-      </div>
-    </section>
-
     <section class="love" aria-labelledby="love-title">
       <h2 class="love__line" id="love-title">We love <span class="love__end"><span class="love__word">problems<svg viewBox="0 0 420 120" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M40,70 C30,30 150,10 260,12 C360,14 412,38 404,70 C396,102 290,114 190,110 C90,106 18,92 22,62 C26,40 70,26 120,20"/></svg></span>.</span></h2>
       <p>The messy ones. The old ones. The ones three vendors gave up on.</p>
       <p class="love__belief">Our belief: no problem is bigger than us.</p>
-      <a href="#contact">Bring us yours</a>
+      <a href="/contact/">Bring us yours</a>
     </section>
+
     <section class="regions" id="regions">
       <div class="regions__copy">
         <h2>Built for global markets</h2>
@@ -284,43 +117,12 @@
       </div>
       <div class="globe" aria-hidden="true"><canvas class="globe__canvas"></canvas></div>
     </section>
-
-    <section class="split contact" id="contact">
-      <div>
-        <h2 class="big">Tell us what you need to solve</h2>
-        <p>One of the founders will read your message personally. Within 72 hours you receive a written assessment. Once the scope is agreed, a detailed fixed-price proposal follows.</p>
-        <p>Prefer to talk first? Choose a consultation call in the form. A company profile is available on request.</p>
-        <p>Prefer email? <a href="mailto:hello@wordtowork.net">hello@wordtowork.net</a></p>
-      </div>
-      <form class="start__form" novalidate>
-        <div class="f"><label for="f-words">What problem are you trying to solve?</label>
-          <textarea id="f-words" name="words" rows="4" required placeholder="We make industrial lubricants. Stock in the plant never matches accounts, and costing each batch takes days."></textarea>
-          <div class="picks" role="group" aria-label="Start from a common problem">
-            <button type="button" data-cover="That usually means a custom ERP.">Our stock never matches the accounts.</button>
-            <button type="button" data-cover="That usually means business process automation.">Staff type the same data into several systems.</button>
-            <button type="button" data-cover="That usually means an AI assistant, if it would pay off.">My team spends hours reading and replying.</button>
-            <button type="button" data-cover="That usually means a project recovery.">Our developer left and nobody can find the code.</button>
-          </div>
-          <p class="cover" aria-live="polite" hidden></p></div>
-        <div class="f"><label for="f-email">Work email</label>
-          <input id="f-email" name="email" type="email" autocomplete="email" required /></div>
-        <div class="f"><label for="f-want">I would like</label>
-          <select id="f-want" name="want"><option>A written assessment</option><option>A consultation call</option><option>A walkthrough of your work</option><option>A general question answered</option></select></div>
-        <div class="f"><label for="f-industry">Industry</label>
-          <select id="f-industry" name="industry"><option>Manufacturing</option><option>Trading and distribution</option><option>Logistics</option><option>Professional services</option><option>Other</option></select></div>
-        <div class="f"><label for="f-region">Region</label>
-          <select id="f-region" name="region"><option>Asia</option><option>Middle East</option><option>Europe</option><option>Africa</option><option>North America</option><option>Australia and New Zealand</option><option>Latin America</option></select></div>
-        <button class="btn" type="submit">Send enquiry</button>
-        <p class="start__note" aria-live="polite">No sales calls unless you ask, and no newsletter.</p>
-        <p class="privacy">We use your details only to reply to this enquiry. We do not share them, and we will delete them on request.</p>
-      </form>
-    </section>
   </main>
 
   <footer class="footer">
     <p class="footer__line">From words to work.</p>
-    <nav aria-label="Footer"><a href="#services">Services</a><a href="#industries">Industries</a><a href="#work">Our work</a><a href="#pledge">The Pledge</a><a href="#story">Our story</a></nav>
-    <p><a href="mailto:hello@wordtowork.net">hello@wordtowork.net</a><a href="#contact" data-want="A consultation call">Request a consultation</a></p>
+    <nav aria-label="Footer"><a href="/services/">Services</a><a href="/industries/">Industries</a><a href="/work/">Our work</a><a href="/pledge/">The Pledge</a><a href="/story/">Our story</a></nav>
+    <p><a href="mailto:hello@wordtowork.net">hello@wordtowork.net</a><a href="/contact/" data-want="A consultation call">Request a consultation</a></p>
     <!-- TODO: <a href="https://www.linkedin.com/company/...">LinkedIn</a> -->
     <!-- TODO before launch: add your registered details, then uncomment.
     <p>[Legal entity name], Trade Licence No. [number], [Free zone / Emirate]</p>
@@ -329,7 +131,7 @@
     <a href="#top">Back to top</a>
   </footer>
 
-  <script src="main.js"></script>
-  <script src="scenes.js"></script>
+  <script src="/main.js"></script>
+  <script src="/scenes.js"></script>
 </body>
 </html>
