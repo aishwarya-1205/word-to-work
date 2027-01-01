@@ -218,6 +218,18 @@ h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
 .steps p { margin-top: 10px; color: var(--text-2); max-width: 32em; }
 .wont { margin-top: var(--gap); padding: clamp(56px, 7vw, 110px) var(--pad); background: #FF8A1F; color: #15171A; }
 .wont ul { margin-top: 20px; font-size: clamp(1.8rem, 4.4vw, 4.8rem); font-weight: 500; line-height: 1.08; letter-spacing: -.045em; }
+/* ---------- Our story ---------- */
+.story { margin-top: var(--gap); padding: clamp(72px, 10vw, 160px) var(--pad); background: #10294D; color: #fff; display: grid; grid-template-columns: 1fr 3fr; gap: 24px clamp(12px, 1.4vw, 20px); }
+.story > * { grid-column: 2; }
+.story h2 { grid-column: 1; grid-row: 1; color: #B9CCE6; }
+.story__open { font-size: clamp(2.2rem, 5vw, 5.4rem); font-weight: 500; line-height: 1.02; letter-spacing: -.045em; text-wrap: balance; max-width: 13em; }
+.story__body { display: grid; gap: 1.1em; max-width: 34em; margin-top: clamp(28px, 4vw, 64px); font-size: clamp(1.15rem, 1.6vw, 1.5rem); line-height: 1.5; color: #E3ECF7; }
+.story__close { margin-top: clamp(40px, 5vw, 88px); font-size: clamp(1.8rem, 3.6vw, 3.8rem); font-weight: 500; line-height: 1.08; letter-spacing: -.035em; text-wrap: balance; }
+.story__close span { color: #B6F03C; }
+.js .story [data-line] { opacity: 0; transform: translateY(18px); transition: opacity 1s var(--ease), transform 1s var(--ease); }
+.js .story [data-line].in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .js .story [data-line] { opacity: 1; transform: none; } }
+
 .family__story { display: grid; grid-template-columns: 1fr 1fr; gap: 24px clamp(24px, 4vw, 64px); margin: clamp(30px, 4vw, 60px) 0; font-size: clamp(1.1rem, 1.35vw, 1.3rem); line-height: 1.45; }
 .people { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: clamp(48px, 6vw, 90px); }
 .people > div { padding: clamp(22px, 2.6vw, 40px); background: var(--wall); color: #fff; min-height: 260px; display: flex; flex-direction: column; }
@@ -334,7 +346,8 @@ h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
   .film__cap { bottom: 36px; font-size: 1.02rem; letter-spacing: -.02em; } .film .film__pause { bottom: 2px; }
   .family__story, .people, .steps, .facts { grid-template-columns: minmax(0, 1fr); } .steps { gap: 32px; }
   .people > div { min-height: 200px; }
-  .split, .svc > div, .terms, .start__form { grid-template-columns: minmax(0, 1fr); }
+  .split, .svc > div, .terms, .start__form, .story { grid-template-columns: minmax(0, 1fr); }
+  .story > *, .story h2 { grid-column: 1; grid-row: auto; }
   .svc > div { padding-right: 0; }
   .terms { gap: 22px; }
   .btn { justify-self: stretch; }

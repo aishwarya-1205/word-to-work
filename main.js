@@ -137,6 +137,13 @@
     });
   }
 
+  /* ---------- Our story: each line settles in as it reaches the reader ---------- */
+  {
+    const lines = $$('.story [data-line]');
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
+    lines.forEach(l => io.observe(l));
+  }
+
   /* ---------- Menu on small screens ---------- */
   {
     const btn = $('.menu'), links = $('.links');
