@@ -241,7 +241,7 @@ h1, h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
 /* ---------- Our story ---------- */
 .story { padding: var(--band) var(--pad); background: #10294D; color: #fff; display: grid; grid-template-columns: 1fr 3fr; gap: 24px clamp(12px, 1.4vw, 20px); }
 .story > * { grid-column: 2; }
-.story h1 { grid-column: 1; grid-row: 1; color: #B9CCE6; }
+.story h2 { grid-column: 1; grid-row: 1; color: #B9CCE6; }
 .story__open { font-size: clamp(2.2rem, 5vw, 5.4rem); font-weight: 500; line-height: 1.02; letter-spacing: -.045em; text-wrap: balance; max-width: 13em; }
 .story__body { display: grid; gap: 1.1em; max-width: 34em; margin-top: clamp(22px, 2.4vw, 38px); font-size: clamp(1.15rem, 1.6vw, 1.5rem); line-height: 1.5; color: #E3ECF7; }
 .story__close { margin-top: clamp(28px, 3vw, 46px); font-size: clamp(1.8rem, 3.6vw, 3.8rem); font-weight: 500; line-height: 1.08; letter-spacing: -.035em; text-wrap: balance; }
@@ -274,7 +274,7 @@ h1, h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
 .wish input.is-invalid { border: 2px solid var(--low); }
 .wish p { margin-top: 8px; color: var(--low); }
 .also a { display: inline-block; margin-top: 20px; color: #7FAAF7; font-weight: 500; }
-#services .sub { margin-bottom: 36px; }
+#services .sub { margin: 20px 0 36px; }
 #regions .sub { margin-top: 20px; }
 
 /* ---------- Label on the left, content on the right ---------- */
@@ -434,7 +434,7 @@ h1, h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
   .people, .facts { grid-template-columns: minmax(0, 1fr); }
   .people > div { min-height: 200px; }
   .split, .svc > div, .start__form, .story, .regions__copy { grid-template-columns: minmax(0, 1fr); }
-  .story > *, .story h1 { grid-column: 1; grid-row: auto; }
+  .story > *, .story h2 { grid-column: 1; grid-row: auto; }
   .svc > div { padding-right: 0; }
   .btn { justify-self: stretch; } .wish__row { flex-direction: column; } .wish input { flex: none; }
   .footer > :last-child { margin-left: 0; }
