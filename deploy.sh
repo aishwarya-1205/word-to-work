@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-PAGES="index.html 404.html robots.txt sitemap.xml main.js scenes.js styles.css assets services industries work pledge story contact"
+PAGES="index.html 404.html robots.txt sitemap.xml llms.txt site.webmanifest favicon.ico _headers main.js scenes.js styles.css assets services industries work pledge story contact"
 OUT=.dist
 
 KEY=""

@@ -1,0 +1,16 @@
+# Cloudflare Pages response headers
+
+# The pages.dev address duplicates www.wordtowork.net: keep it out of search results
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  X-Frame-Options: SAMEORIGIN
+
+# images and fonts change rarely; a week in the browser cache
+/assets/*
+  Cache-Control: public, max-age=604800

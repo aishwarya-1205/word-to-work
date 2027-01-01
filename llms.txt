@@ -1,0 +1,13 @@
+# WordtoWork Tech Lab
+
+> Custom ERP, business process automation and AI assistants for manufacturing, trading and growing businesses. Delivered on written terms: a written assessment within 72 hours, a fixed price once scope is agreed, a live demo every week, and the code in the client's name.
+
+## Pages
+
+- [Home](https://www.wordtowork.net/): what we build, client testimonials and a working stock demo
+- [Services](https://www.wordtowork.net/services/): custom ERP for manufacturing, quality and inventory; business process automation; AI-integrated solutions; plus CRM, dashboards, portals, mobile apps and project recovery
+- [Industries](https://www.wordtowork.net/industries/): manufacturing, trading and distribution, logistics, professional services
+- [Our work](https://www.wordtowork.net/work/): export order and shipment operations, an AI operations assistant, an AI financial-planning workspace
+- [The Pledge](https://www.wordtowork.net/pledge/): five commitments written into every contract
+- [Our story](https://www.wordtowork.net/story/): why the company exists and who builds the software
+- [Start a project](https://www.wordtowork.net/contact/): enquiry form; email hello@wordtowork.net
