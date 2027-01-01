@@ -373,8 +373,6 @@ h1, h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
 .lost__go .btn { display: inline-flex; align-items: center; text-decoration: none; }
 .social a { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 50%; color: var(--text); transition: background .2s, border-color .2s, color .2s; }
 .social a:hover { background: #FF2D95; border-color: #FF2D95; color: #fff; }
-.social a[data-soon] { opacity: .55; cursor: default; }
-.social a[data-soon]:hover { background: none; border-color: var(--line); color: var(--text); }
 .social svg { width: 19px; height: 19px; fill: currentColor; }
 .footer > :last-child { margin-left: auto; }
 

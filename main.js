@@ -455,9 +455,6 @@
     }
   }
 
-  /* ---------- Footer profiles not set up yet go nowhere ---------- */
-  $$('.social [data-soon]').forEach(a => a.addEventListener('click', e => e.preventDefault()));
-
   /* ---------- Menu on small screens ---------- */
   {
     const btn = $('.menu'), links = $('.links');
