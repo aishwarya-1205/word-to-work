@@ -151,6 +151,201 @@
     io.observe(love);
   }
 
+  /* ---------- Globe ----------
+     A dotted horizon: the top of a large globe, its land picked out in rows of
+     dots (from a Natural Earth land mask, assets/globe-land.webp), under a
+     cerulean rim of light. Arcs of light fan out from the hub (Dubai) to the
+     markets we serve, and pulses run along them. The globe and its dots are
+     drawn once to an offscreen canvas; only the arcs move. It runs only while on
+     screen, and reduced motion gets a still frame. */
+  {
+    const wrap = $('.globe');
+    const cv = $('.globe__canvas'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const g = cv.getContext('2d');
+    const rad = d => d * Math.PI / 180;
+    const LAT0 = rad(-30), LON0 = rad(38);     // the point of the globe facing us (below the frame)
+    const HUB = [25.2, 55.3];
+    // London, Berlin, Madrid, Istanbul, Cairo, Lagos, Nairobi, Johannesburg, Riyadh, Mumbai, Delhi, Singapore, Hong Kong, Shanghai, New York, Sao Paulo
+    const ENDS = [[51.5, -0.1], [52.5, 13.4], [40.4, -3.7], [41, 29], [30, 31.2], [6.5, 3.4], [-1.3, 36.8], [-26.2, 28], [24.7, 46.7],
+      [19.1, 72.9], [28.6, 77.2], [1.35, 103.8], [22.3, 114.2], [31.2, 121.5], [40.7, -74], [-23.5, -46.6]];
+    let mask = null, layer = null, W = 0, H = 0, dpr = 1, R = 0, cx = 0, cy = 0;
+    let arcs = [], t0 = 0, running = false, seen = false;
+
+    const unit = (la, lo) => { la = rad(la); lo = rad(lo); return [Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo)]; };
+    const view = ([x, y, z]) => { // turn the world so (LAT0, LON0) faces us, north up
+      const cl = Math.cos(LON0), sl = Math.sin(LON0);
+      const x1 = x * cl - z * sl, z1 = x * sl + z * cl;
+      const c = Math.cos(LAT0), s = Math.sin(LAT0);
+      return [x1, y * c - z1 * s, y * s + z1 * c];
+    };
+    const scr = ([x, y]) => [cx + x * R, cy - y * R];
+    const slerp = (a, b, t, w) => {
+      const s = Math.sin(w), k1 = Math.sin((1 - t) * w) / s, k2 = Math.sin(t * w) / s;
+      return [a[0] * k1 + b[0] * k2, a[1] * k1 + b[1] * k2, a[2] * k1 + b[2] * k2];
+    };
+
+    const size = () => {
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      R = Math.max(W * .6, H * 1.3);
+      cx = W / 2; cy = H * .17 + R;
+    };
+
+    // the globe, rim and dots: drawn once per size
+    function paintLayer() {
+      layer = document.createElement('canvas');
+      layer.width = cv.width; layer.height = cv.height;
+      const l = layer.getContext('2d');
+      l.scale(dpr, dpr);
+      // rim of light: a soft glow hugging the limb, brightest at the crown
+      const rim = l.createLinearGradient(cx - R, 0, cx + R, 0);
+      rim.addColorStop(0, 'rgba(0,101,138,0)'); rim.addColorStop(.3, 'rgba(0,123,167,.55)');
+      rim.addColorStop(.5, 'rgba(10,159,214,.95)'); rim.addColorStop(.7, 'rgba(0,123,167,.55)'); rim.addColorStop(1, 'rgba(0,101,138,0)');
+      l.save(); l.filter = `blur(${Math.round(R * .03)}px)`; l.strokeStyle = rim; l.lineWidth = R * .022;
+      l.beginPath(); l.arc(cx, cy, R, 0, Math.PI * 2); l.stroke(); l.restore();
+      l.save(); l.filter = `blur(${Math.round(R * .09)}px)`; l.globalAlpha = .5; l.strokeStyle = rim; l.lineWidth = R * .05;
+      l.beginPath(); l.arc(cx, cy, R + R * .02, 0, Math.PI * 2); l.stroke(); l.restore();
+      // the body, dark, a little lighter under the rim
+      const body = l.createRadialGradient(cx, cy, R * .82, cx, cy, R);
+      body.addColorStop(0, '#081833'); body.addColorStop(1, '#0E2A52');
+      l.fillStyle = body; l.beginPath(); l.arc(cx, cy, R, 0, Math.PI * 2); l.fill();
+      // rows of dots: land bright, sea a faint grid
+      const step = Math.max(.9, Math.min(1.6, 1500 / R)); // degrees between dots, finer on a bigger globe
+      const land = [], sea = [];
+      for (let la = -84; la <= 84; la += step) {
+        const d = step / Math.cos(rad(la));
+        for (let lo = -180; lo < 180; lo += d) {
+          const [x, y, z] = view(unit(la, lo));
+          if (z <= 0.02) continue;
+          const [sx, sy] = scr([x, y]);
+          if (sy > H + 4 || sx < -4 || sx > W + 4) continue;
+          const mx = Math.floor((lo + 180) / 360 * mask.w) % mask.w, my = Math.min(mask.h - 1, Math.floor((90 - la) / 180 * mask.h));
+          (mask.d[(my * mask.w + mx) * 4] > 127 ? land : sea).push(sx, sy, z);
+        }
+      }
+      const dots = (pts, col, a0, a1, r0) => {
+        for (let k = 0; k < 4; k++) { // four depth bands: dots shrink and fade toward the limb
+          l.fillStyle = `rgba(${col},${a0 + (a1 - a0) * k / 3})`; l.beginPath();
+          for (let i = 0; i < pts.length; i += 3) {
+            const z = pts[i + 2]; if (Math.min(3, z * 4.6 | 0) !== k) continue;
+            const r = r0 * (.45 + .55 * Math.sqrt(z));
+            l.moveTo(pts[i] + r, pts[i + 1]); l.arc(pts[i], pts[i + 1], r, 0, Math.PI * 2);
+          }
+          l.fill();
+        }
+      };
+      const dr = Math.max(.9, Math.min(1.5, R / 700));
+      dots(sea, '120,160,180', .1, .24, dr * .85);
+      dots(land, '150,210,235', .38, .9, dr * 1.15);
+      // a crisp limb line over the glow
+      l.strokeStyle = 'rgba(120,205,240,.5)'; l.lineWidth = 1;
+      l.beginPath(); l.arc(cx, cy, R, Math.PI * 1.08, Math.PI * 1.92); l.stroke();
+    }
+
+    function buildArcs() {
+      const a = unit(...HUB);
+      arcs = ENDS.map((e, i) => {
+        const b = unit(...e), w = Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]));
+        const lift = .012 + w * .055, N = 120, pts = [];
+        for (let j = 0; j <= N; j++) {
+          const u = j / N, p = slerp(a, b, u, w), h = 1 + lift * Math.sin(Math.PI * u);
+          const [x, y, z] = view([p[0] * h, p[1] * h, p[2] * h]);
+          pts.push([...scr([x, y]), z > -.02 || Math.hypot(x, y) > 1]);
+        }
+        const [ex, ey, ez] = view(b);
+        return { pts, end: ez > 0 ? scr([ex, ey]) : null, delay: i * .09 + (i % 3) * .05, period: 3.2 + (i * 1.37) % 2.4, phase: (i * .61) % 1 };
+      });
+    }
+
+    const easeOut = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+    // a point part-way along an arc (s counts points, fractional), so ends glide instead of stepping
+    const at = (pts, s) => {
+      const j = Math.max(0, Math.min(pts.length - 2, Math.floor(s))), f = s - j, p = pts[j], q = pts[j + 1];
+      return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, p[2] && q[2]];
+    };
+    // stroke an arc from s0 to s1, lifting the pen where it passes behind the globe
+    const trace = (pts, s0, s1) => {
+      let pen = false;
+      const put = p => { if (!p[2]) { pen = false; return; } pen ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); pen = true; };
+      g.beginPath(); put(at(pts, s0));
+      for (let j = Math.floor(s0) + 1; j < s1; j++) put(pts[j]);
+      put(at(pts, s1)); g.stroke();
+    };
+    function draw(t) {
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, cv.width, cv.height);
+      g.drawImage(layer, 0, 0);
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.lineCap = 'round';
+      const [hx, hy] = arcs[0].pts[0];
+      for (const a of arcs) {
+        const grow = easeOut((t - .3 - a.delay) / 1.6), n = a.pts.length - 1, upto = grow * n;
+        if (upto < .5) continue;
+        // the arc, one stroke: brightest at the hub, fading toward its end
+        const last = at(a.pts, upto);
+        const lg = g.createLinearGradient(hx, hy, last[0], last[1]);
+        lg.addColorStop(0, 'rgba(110,205,240,.75)'); lg.addColorStop(1, `rgba(10,159,214,${.25 + .1 * (1 - grow)})`);
+        g.strokeStyle = lg; g.lineWidth = 1.2; trace(a.pts, 0, upto);
+        if (grow < 1) continue;
+        // a pulse running out along it
+        const pp = ((t / a.period) + a.phase) % 1, head = pp * 1.25 * n, tail = head - n * .16;
+        if (tail < n) {
+          const s0 = Math.max(0, tail), s1 = Math.min(n, head);
+          if (s1 > s0) {
+            const p0 = at(a.pts, s0), p1 = at(a.pts, s1);
+            const pg = g.createLinearGradient(p0[0], p0[1], p1[0], p1[1]);
+            pg.addColorStop(0, 'rgba(200,240,255,0)'); pg.addColorStop(1, 'rgba(220,245,255,.95)');
+            g.strokeStyle = pg; g.lineWidth = 2; trace(a.pts, s0, s1);
+          }
+        }
+        // its landing point, which flares as a pulse arrives
+        if (a.end) {
+          const [ex, ey] = a.end, f = Math.max(0, 1 - Math.abs(head - n) / (n * .12));
+          g.fillStyle = `rgba(10,159,214,${.22 + .3 * f})`; g.beginPath(); g.arc(ex, ey, 5 + 5 * f, 0, Math.PI * 2); g.fill();
+          g.fillStyle = `rgba(190,235,250,${.75 + .25 * f})`; g.beginPath(); g.arc(ex, ey, 2.2, 0, Math.PI * 2); g.fill();
+        }
+      }
+      // the hub: a white core in a breathing halo, with a ripple
+      const on = easeOut((t - .1) / .8), br = .5 + .5 * Math.sin(t * 2.2), rp = (t % 2.6) / 2.6;
+      let halo = g.createRadialGradient(hx, hy, 0, hx, hy, 26);
+      halo.addColorStop(0, `rgba(10,159,214,${(.45 + .15 * br) * on})`); halo.addColorStop(1, 'rgba(10,159,214,0)');
+      g.fillStyle = halo; g.beginPath(); g.arc(hx, hy, 26, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = `rgba(120,210,245,${.5 * (1 - rp) * on})`; g.lineWidth = 1.2;
+      g.beginPath(); g.arc(hx, hy, 6 + rp * 22, 0, Math.PI * 2); g.stroke();
+      g.fillStyle = `rgba(255,255,255,${on})`; g.beginPath(); g.arc(hx, hy, 4.2, 0, Math.PI * 2); g.fill();
+    }
+
+    function frame(now) {
+      if (!running) return;
+      requestAnimationFrame(frame);
+      draw((now - t0) / 1000);
+    }
+    const run = on => {
+      on = on && !!layer;
+      if (on === running) return;
+      running = on && !reduce;
+      if (running) requestAnimationFrame(frame);
+    };
+    const setup = () => { size(); paintLayer(); buildArcs(); draw(reduce ? 99 : (performance.now() - t0) / 1000); };
+
+    addEventListener('resize', () => { if (!mask) return; const w = cv.clientWidth, h = cv.clientHeight; if (w !== W || h !== H) setup(); });
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !seen) {
+        seen = true;
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas'); c.width = 720; c.height = 360;
+          const x = c.getContext('2d'); x.drawImage(img, 0, 0, 720, 360);
+          mask = { w: 720, h: 360, d: x.getImageData(0, 0, 720, 360).data };
+          t0 = performance.now(); setup(); wrap.classList.add('is-ready'); run(true);
+        };
+        img.onerror = () => { wrap.hidden = true; };
+        img.src = 'assets/globe-land.webp';
+      } else run(e.isIntersecting);
+    }, { rootMargin: '100px' }).observe(wrap);
+  }
+
   /* ---------- Menu on small screens ---------- */
   {
     const btn = $('.menu'), links = $('.links');
