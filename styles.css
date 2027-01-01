@@ -80,6 +80,8 @@ h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
 .brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; font-size: 19px; letter-spacing: -.03em; text-decoration: none; margin-right: auto; }
 .brand svg { width: 38px; height: 23px; }
 .brand i { font-style: normal; color: #FF5CAB; }
+.brand__name { display: flex; flex-direction: column; line-height: 1; }
+.brand__name small { margin-top: 3px; color: var(--text-2); font-size: 10.5px; font-weight: 500; letter-spacing: .24em; text-transform: uppercase; }
 .links { display: flex; gap: 28px; }
 .menu { display: none; padding: 8px 0; }
 .nav nav a { text-decoration: none; padding: 8px 0; }
