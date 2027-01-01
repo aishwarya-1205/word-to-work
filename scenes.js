@@ -478,27 +478,105 @@
     }, true);
   }
 
-  /* ---------- 5. Professional services: a long page is read and reduced to its key lines ---------- */
+  /* ---------- 5. Professional services: a client's papers are reviewed and come back as one report ---------- */
   {
-    const canvas = $('[data-scene="docs"]'), rnd = seeded(8), n = 15, keys = [3, 7, 12];
-    const pages = [0, 1, 2].map(() => Array.from({ length: n }, () => mix(.62, 1, rnd())));
-    stage(canvas, (c, w, h, time) => {
-      const W = Math.min(w * .6, h * .5), H = W * 1.32, x = (w - W) / 2, y0 = h * .57 - H / 2, T = 5.2, t = time / T % 1, page = pages[Math.floor(time / T) % 3];
-      const sheetAt = (dx, dy, col) => { c.fillStyle = col; c.fillRect(x + dx, y0 + dy, W, H); };
-      sheetAt(14, 14, '#E7A9C5'); sheetAt(7, 7, '#FBFAF6');
-      const leave = inOut(clamp((t - .9) / .1));
-      c.save(); c.translate(w / 2, y0 + H); c.rotate(leave * .5); c.translate(-w / 2 + leave * w * 1.1, -y0 - H);
-      sheetAt(0, 0, '#FFFFFF');
-      const read = clamp(t / .5), pack = inOut(clamp((t - .56) / .14)), m = W * .11, lh = (H - m * 2) / n, size = lh * .36;
-      page.forEach((len, i) => {
-        const key = keys.indexOf(i), seen = clamp(read * (n + 2) - i - .5), y = y0 + m + i * lh, L = (W - m * 2) * len;
-        if (key < 0) { c.globalAlpha = 1 - pack; c.fillStyle = '#BCC3CB'; c.fillRect(x + m, y, L, size); c.globalAlpha = 1; return; }
-        const ty = mix(y, y0 + H * .27 + key * H * .17, pack), k = mix(1, 2.1, pack);
-        c.fillStyle = '#FF3D94'; c.globalAlpha = .9; c.fillRect(x + m - size * .5, ty - size * .6 * k, (L + size) * out(seen), size * 2.2 * k); c.globalAlpha = 1;
-        c.fillStyle = seen > .5 ? '#15171A' : '#BCC3CB'; c.fillRect(x + m, ty, L * mix(1, .92, pack), size * k);
-      });
-      if (read < 1) { c.fillStyle = '#10294D'; c.fillRect(x - W * .07, y0 + read * H - 2, W * 1.14, 4); }
+    const canvas = $('[data-scene="meeting"]'), title = canvas.nextElementSibling, LOOP = 14.5;
+    const NAVY = '#10294D', BLUE = '#1B5FB4', PINK = '#FF3D94', INK = '#15171A', PALE = '#C3CDDA';
+    const part = (t, a, b) => inOut(clamp((t - a) / (b - a)));
+    // a point that moves through [time, x, y] stops
+    const along = (t, stops) => { let p = stops[0]; for (const s of stops) { if (t < s[0]) { const e = part(t, p[0], s[0]); return [mix(p[1], s[1], e), mix(p[2], s[2], e)]; } p = s; } return [p[1], p[2]]; };
+    let c;
+    const rect = (x, y, w, h, col, r = 0) => { c.fillStyle = col; c.beginPath(); r ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); c.fill(); };
+    const disc = (x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
+    const line = (pts, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); pts.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](...p)); c.stroke(); };
+    const text = (s, x, y, size, col, align = 'left') => { c.font = `500 ${size}px "Host Grotesk", sans-serif`; c.textAlign = align; c.fillStyle = col; c.fillText(s, x, y); };
+    const arm = ([sx, sy], [hx, hy], side, sleeve, skin) => {
+      const dx = hx - sx, dy = hy - sy, d = Math.min(198, Math.hypot(dx, dy)) || 1, b = Math.min(d * .24, Math.sqrt(Math.max(0, 1e4 - d * d / 4)));
+      const ex = sx + dx / 2 - side * dy / d * b, ey = sy + dy / 2 + side * dx / d * b;
+      line([[sx, sy], [ex, ey], [hx, hy]], 30, sleeve); disc(hx, hy, 15, skin);
+    };
+    // one of the client's papers: a letter, a table or a chart
+    const paper = (kind, x, y, k, marks, tick) => {
+      c.save(); c.translate(x, y); c.scale(k, k); rect(-38, -50, 80, 104, '#AEBBCB', 3); rect(-40, -52, 80, 104, '#FFFFFF', 3);
+      rect(-30, -42, 34, 8, BLUE);
+      if (kind === 0) [0, 1, 2, 3, 4].forEach(i => rect(-30, -24 + i * 14, [60, 52, 60, 44, 30][i], 6, PALE));
+      if (kind === 1) for (let r = 0; r < 4; r++) for (let q = 0; q < 3; q++) rect(-30 + q * 21, -24 + r * 17, 18, 12, r ? '#DCE4EE' : PALE);
+      if (kind === 2) { [22, 38, 30, 50].forEach((v, i) => rect(-29 + i * 16, 40 - v, 11, v, '#9CCBF5')); rect(-30, 40, 62, 3, PALE); }
+      if (marks > 0) [[-30, 4, 60, 6], [-9, 10, 18, 12], [19, -10, 11, 50]].forEach((m, i) => { if (i === kind) { c.globalAlpha *= marks; rect(...m, PINK); } });
+      if (tick > 0) { c.globalAlpha = 1; disc(34, -46, 17 * out(tick), BLUE); if (tick > .6) line([[26, -46], [32, -39], [43, -53]], 5, '#FFFFFF'); }
       c.restore();
+    };
+    const report = (x, y, k) => {
+      c.save(); c.translate(x, y); c.scale(k, k); rect(-42, -56, 92, 118, '#FFFFFF', 4); rect(-48, -62, 92, 118, PINK, 4); rect(-48, -62, 10, 118, shade(PINK, .82), 3);
+      text('Report', -28, -32, 21, '#FFFFFF'); [18, 30, 46].forEach((v, i) => rect(-26 + i * 20, 38 - v, 14, v, '#FFFFFF')); c.restore();
+    };
+    const person = (x, look, skin, top, hair, smile, suit) => {
+      const b = Math.sin(look.t * 1.8 + x) * 2;
+      if (!suit) { c.fillStyle = hair; c.beginPath(); c.roundRect(x - 45, -262 + b, 90, 112, [44, 44, 20, 20]); c.fill(); }
+      c.fillStyle = top; c.beginPath(); c.roundRect(x - 68, -160 + b, 136, 190, [44, 44, 0, 0]); c.fill();
+      if (suit) { poly(c, [[x - 24, -161 + b], [x + 24, -161 + b], [x, -66 + b]], '#FFFFFF'); poly(c, [[x - 7, -152 + b], [x + 7, -152 + b], [x + 9, -100 + b], [x, -84 + b], [x - 9, -100 + b]], PINK); }
+      line([[x, -184 + b], [x, -160 + b]], 30, shade(skin, .88)); if (suit) poly(c, [[x - 24, -162 + b], [x + 24, -162 + b], [x, -140 + b]], '#FFFFFF');
+      disc(x, -214 + b, 38, skin);
+      c.fillStyle = hair; c.beginPath();
+      if (suit) { c.arc(x, -222 + b, 40, Math.PI * .98, Math.PI * 2.02); c.quadraticCurveTo(x + 8, -240 + b, x - 40, -222 + b); }
+      else { c.arc(x, -218 + b, 42, Math.PI, 0); c.quadraticCurveTo(x + 22, -246 + b, x + 4, -247 + b); c.quadraticCurveTo(x - 30, -244 + b, x - 42, -218 + b); }
+      c.fill();
+      const fx = x + look.x * 7, blink = look.t % 4.3 < .12 ? .15 : 1;
+      [-13, 13].forEach(d => { c.fillStyle = INK; c.beginPath(); c.ellipse(fx + d, -212 + b + look.y * 3, 4, 4.6 * blink, 0, 0, 7); c.fill(); });
+      c.strokeStyle = INK; c.lineWidth = 3.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(fx - 10, -195 + b); c.quadraticCurveTo(fx, -195 + b + smile * 11, fx + 10, -195 + b); c.stroke();
+    };
+
+    stage(canvas, (ctx, w, h, time) => {
+      c = ctx; const t = still ? 11.4 : (time + .2) % LOOP;
+      const head = title.offsetTop + title.offsetHeight + 16, k = Math.min(w / 720, (h - head) / 590), side = (w / k - 720) / 2;
+      const spare = (h - head) / k - 590, foot = 178 + clamp(spare * .5, 0, 90), TOP = -clamp(412 + spare * .5, 412, 470);
+      c.translate(side * k, h - foot * k); c.scale(k, k);
+      rect(-side - 5, 96, 730 + side * 2, 400, '#D5DEE9');
+
+      // the screen: papers are collected, read, then turned into one clear summary
+      const SX = 206, SW = 308, SH = -176 - TOP, mid = TOP + 40 + (SH - 40) / 2, sum = part(t, 6, 6.7), wipe = 1 - part(t, 13.5, 14.2);
+      rect(SX - 10, TOP - 10, SW + 20, SH + 20, NAVY, 10); rect(SX, TOP, SW, SH, '#F7F9FC', 3); rect(SX, TOP, SW, 38, BLUE, 3);
+      c.globalAlpha = wipe; text(sum < .5 ? 'Client documents' : 'Summary', SX + 14, TOP + 27, 22, '#FFFFFF'); c.globalAlpha = 1;
+      const slots = [0, 1, 2].map(i => [SX + 58 + i * 96, mid]), scan = clamp((t - 3.7) / 1.7);
+      if (sum > 0) {
+        c.globalAlpha = wipe; const base = TOP + SH - 24;
+        [46, 68, 60, 92, 118].forEach((v, i) => { const g = part(t, 6.4 + i * .16, 7.1 + i * .16) * (SH - 40) / 196; rect(SX + 24 + i * 34, base - v * g, 24, v * g, i === 4 ? PINK : ['#9CCBF5', '#6FAFEA', '#3F86D2', BLUE][i]); });
+        rect(SX + 18, base, 176, 4, NAVY);
+        [0, 1, 2].forEach(i => { const g = clamp((t - 7 - i * .25) / .3), y = TOP + 72 + i * (SH - 84) / 3; if (!g) return; disc(SX + 218, y, 10 * out(g), BLUE); line([[SX + 213, y], [SX + 217, y + 4], [SX + 223, y - 4]], 3, '#FFFFFF'); rect(SX + 236, y - 4, [54, 42, 50][i] * g, 8, PALE); });
+        c.globalAlpha = 1;
+      }
+
+      const hand = along(t, [[0, 540, -14], [.3, 500, -74], [3, 500, -74], [3.6, 540, -14], [9, 540, -14], [9.5, 440, -96], [10.1, 540, -92], [10.7, 372, -84], [12.5, 372, -84], [13.1, 540, -14]]);
+      const own = along(t, [[0, 180, -14], [3.3, 180, -14], [3.9, 236, -196], [7.6, 236, -196], [8.3, 262, -104], [8.8, 262, -104], [9.5, 346, -100], [10, 300, -60], [10.7, 348, -84], [12.5, 348, -84], [13.1, 180, -14]]);
+      const shake = t > 10.7 && t < 12.4 ? Math.sin((t - 10.7) * 11) * 7 : 0; hand[1] += shake; own[1] += shake;
+      const glad = part(t, 6.8, 7.6) * (1 - part(t, 13.4, 14.2)), watch = part(t, .5, 1) * (1 - part(t, 8.2, 8.8));
+      person(118, { x: 1, y: -watch, t: time }, '#8C5A3C', NAVY, '#1E1512', 1, true);
+      person(602, { x: -1, y: -watch, t: time }, '#DDA37A', '#8EC1EF', '#5A3325', mix(-.12, 1, glad), false);
+
+      // the table
+      rect(20, 0, 680, 22, BLUE, 5); rect(52, 22, 616, 74, '#154A8F');
+      rect(70, -7, 84, 8, '#F7C9DD', 2); rect(74, -14, 78, 8, '#FFFFFF', 2); rect(648, -30, 26, 30, '#FFFFFF', 4); c.strokeStyle = '#FFFFFF'; c.lineWidth = 5; c.beginPath(); c.arc(676, -17, 8, -1.4, 1.4); c.stroke();
+
+      // papers go up to the screen one by one
+      if (sum < 1) slots.forEach(([x, y], i) => {
+        const go = part(t, .4 + i * .95, 1.4 + i * .95); if (t < .3 + i * .95) return;
+        c.save(); c.globalAlpha = 1 - sum;
+        paper(i, mix(mix(488, x, go), 360, sum), mix(mix(-96, y, go), mid, sum) - Math.sin(go * Math.PI) * 24, mix(1.02, mix(1, .4, sum), go), clamp((scan - .2 - i * .2) * 5), clamp((t - 5.1 - i * .18) / .3)); c.restore();
+      });
+      if (scan > 0 && scan < 1) rect(mix(SX + 6, SX + SW - 10, scan), TOP + 44, 5, SH - 50, PINK);
+
+      // the finished report: off the screen, across the table, kept by the client
+      const inHand = t > 9.9, at = along(t, [[7.6, 360, mid], [8.4, 290, -116], [8.8, 290, -116], [9.5, 394, -112], [10.1, 500, -104], [10.7, 614, -74], [13.1, 614, -74], [13.9, 614, 90]]);
+      const held = () => { if (t > 7.6 && t < 13.9) { c.save(); c.beginPath(); c.rect(-side, -900, 720 + side * 2, 900); c.clip(); report(...at, mix(.3, 1, part(t, 7.6, 8.4))); c.restore(); } };
+      if (inHand) held();
+      arm([66, -128], [70, -14], 1, '#1A3A68', '#8C5A3C');
+      arm([654, -128], along(t, [[10.1, 640, -14], [10.7, 654, -50], [13.1, 654, -50], [13.6, 640, -14]]), -1, '#79B1E4', '#DDA37A');
+      if (!inHand) held();
+      arm([172, -128], own, 1, '#1A3A68', '#8C5A3C'); arm([548, -128], hand, -1, '#79B1E4', '#DDA37A');
+
+      // where the work has got to
+      const now = t < 3.6 ? 0 : t < 7.6 ? 1 : 2;
+      ['Documents in', 'Reviewed', 'Report out'].forEach((s, i) => { const x = [130, 360, 590][i], on = i === now; text(s, x, 144, 28, on ? INK : '#566274', 'center'); if (on) rect(x - 50, 156, 100, 5, PINK); });
     }, true);
   }
 
