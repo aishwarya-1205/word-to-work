@@ -9,7 +9,7 @@
   {
     const root = document.documentElement, loader = $('.loader'), count = $('.loader__count');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const t0 = performance.now(), MS = reduce ? 200 : 2500;
+    const t0 = performance.now(), MS = reduce ? 200 : 3000;
     const finish = () => {
       loader.classList.add('done');
       root.classList.remove('is-loading');
