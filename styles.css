@@ -298,6 +298,7 @@ h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
 .js .love__word path { opacity: 0; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.3s cubic-bezier(.65, 0, .35, 1) .25s, opacity 0s .25s; }
 .js .love.in .love__word path { opacity: 1; stroke-dashoffset: 0; }
 .love p { max-width: 30em; margin-top: clamp(24px, 3vw, 40px); font-size: clamp(1.2rem, 2vw, 1.9rem); line-height: 1.3; letter-spacing: -.015em; }
+.love .love__belief { max-width: none; font-size: clamp(1.8rem, 3.6vw, 3.8rem); font-weight: 500; line-height: 1.08; letter-spacing: -.035em; text-wrap: balance; }
 .love a { display: inline-block; margin-top: 28px; padding: 15px 28px; background: #15171A; color: #fff; font-weight: 500; font-size: 18px; text-decoration: none; }
 .love a:hover { background: #10294D; }
 .love :focus-visible { outline-color: #15171A; }
