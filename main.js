@@ -367,6 +367,62 @@
     }, { rootMargin: '100px' }).observe(wrap);
   }
 
+  /* ---------- Offer a translation in the visitor's own language ----------
+     If the browser's language is not English, a small card asks, in that
+     language, whether to view the page translated. Translate opens this page
+     through Google Translate; nothing from Google loads unless it is clicked.
+     No thanks is remembered. */
+  {
+    const host = location.hostname;
+    const pref = ((navigator.languages && navigator.languages[0]) || navigator.language || 'en').toLowerCase();
+    const base = pref.split('-')[0];
+    let said = null; try { said = localStorage.getItem('w2w-translate'); } catch (e) {}
+    const local = !host || host === 'localhost' || /^[\d.]+$/.test(host);
+    if (base !== 'en' && said !== 'no' && !local && !host.endsWith('.translate.goog')) {
+      // Google's codes: Chinese by script, Hebrew and Filipino by their older codes
+      const tl = base === 'zh' ? (/-(tw|hk|mo|hant)/.test(pref) ? 'zh-TW' : 'zh-CN') : base === 'he' ? 'iw' : base === 'fil' ? 'tl' : base;
+      let name = base;
+      try { name = new Intl.DisplayNames([base], { type: 'language' }).of(base) || base; } catch (e) {}
+      const T = {
+        ar: ['عرض هذه الصفحة باللغة {l}؟', 'ترجمة', 'لا، شكرًا'],
+        de: ['Diese Seite auf {l} anzeigen?', 'Übersetzen', 'Nein, danke'],
+        es: ['¿Ver esta página en {l}?', 'Traducir', 'No, gracias'],
+        fa: ['این صفحه به {l} نمایش داده شود؟', 'ترجمه', 'نه، ممنون'],
+        fr: ['Voir cette page en {l} ?', 'Traduire', 'Non merci'],
+        hi: ['क्या यह पेज {l} में देखना चाहेंगे?', 'अनुवाद करें', 'नहीं, धन्यवाद'],
+        id: ['Lihat halaman ini dalam bahasa {l}?', 'Terjemahkan', 'Tidak, terima kasih'],
+        it: ['Vedere questa pagina in {l}?', 'Traduci', 'No, grazie'],
+        ja: ['このページを{l}で表示しますか？', '翻訳する', 'いいえ'],
+        ko: ['이 페이지를 {l}로 보시겠습니까?', '번역', '아니요'],
+        nl: ['Deze pagina in het {l} bekijken?', 'Vertalen', 'Nee, bedankt'],
+        pt: ['Ver esta página em {l}?', 'Traduzir', 'Não, obrigado'],
+        ru: ['Перевести эту страницу на {l}?', 'Перевести', 'Нет, спасибо'],
+        sw: ['Ungependa kuona ukurasa huu kwa {l}?', 'Tafsiri', 'Hapana, asante'],
+        tr: ['Bu sayfa {l} olarak görüntülensin mi?', 'Çevir', 'Hayır, teşekkürler'],
+        ur: ['کیا یہ صفحہ {l} میں دیکھنا چاہیں گے؟', 'ترجمہ کریں', 'نہیں، شکریہ'],
+        zh: ['要以{l}查看此页面吗？', '翻译', '不用了'],
+      }[base] || ['View this page in {l}?', 'Translate', 'No thanks'];
+      // Google's page proxy: dashes doubled, dots become dashes
+      const proxy = `https://${host.replace(/-/g, '--').replace(/\./g, '-')}.translate.goog${location.pathname}?_x_tr_sl=en&_x_tr_tl=${encodeURIComponent(tl)}&_x_tr_hl=${encodeURIComponent(tl)}${location.hash}`;
+      const box = document.createElement('aside');
+      box.className = 'tr'; box.lang = base; box.setAttribute('aria-label', T[1]);
+      if (['ar', 'fa', 'ur', 'he'].includes(base)) box.dir = 'rtl';
+      box.innerHTML = '<p></p><div><a class="tr__yes"></a><button type="button" class="tr__no"></button></div>';
+      box.querySelector('p').textContent = T[0].replace('{l}', name);
+      const yes = box.querySelector('.tr__yes'), no = box.querySelector('.tr__no');
+      yes.textContent = T[1]; yes.href = proxy; yes.rel = 'noopener';
+      no.textContent = T[2];
+      const hide = () => { box.classList.remove('is-in'); setTimeout(() => box.remove(), 400); };
+      no.addEventListener('click', () => { try { localStorage.setItem('w2w-translate', 'no'); } catch (e) {} hide(); });
+      yes.addEventListener('click', hide);
+      // after the loader, so it never sits on top of the opening
+      const show = () => { document.body.append(box); requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('is-in'))); };
+      const html = document.documentElement;
+      if (!html.classList.contains('is-loading')) setTimeout(show, 1200);
+      else new MutationObserver((m, o) => { if (!html.classList.contains('is-loading')) { o.disconnect(); setTimeout(show, 1200); } }).observe(html, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
+
   /* ---------- Menu on small screens ---------- */
   {
     const btn = $('.menu'), links = $('.links');
