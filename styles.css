@@ -296,6 +296,7 @@ h2 { font-size: 17px; font-weight: 500; line-height: 1.5; }
 .love :focus-visible { outline-color: #15171A; }
 @media (prefers-reduced-motion: reduce) { .js .love__word path { opacity: 1; stroke-dashoffset: 0; } }
 .love + .contact { margin-top: 0; }
+.regions + .love { margin-top: 0; }
 
 .contact { grid-template-columns: 1fr 1.35fr; gap: 40px clamp(28px, 5vw, 90px); margin-top: var(--gap); padding-block: clamp(64px, 8vw, 120px); background: var(--wall); color: #fff; }
 .contact p { margin-top: 20px; max-width: 32em; }
