@@ -13,7 +13,7 @@
   <script>
     /* before first paint: the saved theme, or the device's own */
     (r => {
-      r.classList.add('js');
+      r.classList.add('js', 'is-loading');
       let t; try { t = localStorage.getItem('w2w-theme'); } catch (e) {}
       r.dataset.theme = t === 'dark' || t === 'light' ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     })(document.documentElement);
@@ -25,6 +25,12 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Loader: the four lenses rise, then tilt into the W -->
+  <div class="loader" aria-hidden="true">
+    <div class="loader__mark"><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i></div>
+    <div class="loader__row"><span>From words to work</span><span class="loader__count">000</span></div>
+  </div>
+
   <a class="skip" href="#main">Skip to content</a>
 
   <!-- Shared SVG defs: the lens mark -->

@@ -3,6 +3,27 @@
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 
+  /* ---------- Loader ----------
+     The lenses rise and tilt into the W (CSS) while the count runs to 100;
+     then the screen wipes up and the film starts from its first frame. */
+  {
+    const root = document.documentElement, loader = $('.loader'), count = $('.loader__count');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const t0 = performance.now(), MS = reduce ? 200 : 2500;
+    const finish = () => {
+      loader.classList.add('done');
+      root.classList.remove('is-loading');
+      setTimeout(() => loader.remove(), 1200);
+    };
+    const fonts = document.fonts ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
+    (function tick(now) {
+      const p = Math.min(1, (now - t0) / MS);
+      count.textContent = String(Math.round((1 - Math.pow(1 - p, 3)) * 100)).padStart(3, '0');
+      if (p < 1) return requestAnimationFrame(tick);
+      fonts.then(finish);
+    })(t0);
+  }
+
   $('[data-year]').textContent = new Date().getFullYear();
 
   /* ---------- Theme ----------

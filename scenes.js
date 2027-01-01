@@ -24,7 +24,8 @@
     const tick = now => {
       if (!s.on) return;
       const dt = Math.min(.05, (now - s.last) / 1000); s.last = now;
-      if (!(pausable && paused)) { s.time += dt; paint(); }
+      // hold on the first frame while the loader is up
+      if (!(pausable && paused) && !document.documentElement.classList.contains('is-loading')) { s.time += dt; paint(); }
       if (!still) requestAnimationFrame(tick);
     };
     new ResizeObserver(() => {
