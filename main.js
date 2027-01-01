@@ -376,7 +376,24 @@
     const host = location.hostname;
     // ?translate=fr previews the card in that language, whatever the browser is set to
     const force = (new URLSearchParams(location.search).get('translate') || '').toLowerCase();
-    const pref = force || ((navigator.languages && navigator.languages[0]) || navigator.language || 'en').toLowerCase();
+    // With an English browser, suggest the main language of the visitor's time
+    // zone. Places where English is widely used, or no one language leads, are left out.
+    const TZ = {
+      'Asia/Kolkata': 'hi', 'Asia/Calcutta': 'hi', 'Asia/Karachi': 'ur', 'Asia/Dhaka': 'bn', 'Asia/Tehran': 'fa',
+      'Asia/Dubai': 'ar', 'Asia/Riyadh': 'ar', 'Asia/Qatar': 'ar', 'Asia/Bahrain': 'ar', 'Asia/Kuwait': 'ar', 'Asia/Muscat': 'ar',
+      'Asia/Baghdad': 'ar', 'Asia/Amman': 'ar', 'Asia/Beirut': 'ar', 'Asia/Damascus': 'ar', 'Asia/Aden': 'ar',
+      'Africa/Cairo': 'ar', 'Africa/Khartoum': 'ar', 'Africa/Tripoli': 'ar', 'Africa/Tunis': 'ar', 'Africa/Algiers': 'ar', 'Africa/Casablanca': 'ar',
+      'Africa/Nairobi': 'sw', 'Africa/Dar_es_Salaam': 'sw', 'Africa/Dakar': 'fr', 'Africa/Abidjan': 'fr', 'Africa/Kinshasa': 'fr', 'Africa/Douala': 'fr',
+      'Europe/Berlin': 'de', 'Europe/Vienna': 'de', 'Europe/Zurich': 'de', 'Europe/Paris': 'fr', 'Europe/Madrid': 'es', 'Europe/Lisbon': 'pt',
+      'Europe/Rome': 'it', 'Europe/Amsterdam': 'nl', 'Europe/Istanbul': 'tr', 'Europe/Moscow': 'ru', 'Europe/Warsaw': 'pl',
+      'America/Mexico_City': 'es', 'America/Bogota': 'es', 'America/Lima': 'es', 'America/Santiago': 'es', 'America/Caracas': 'es',
+      'America/Argentina/Buenos_Aires': 'es', 'America/Buenos_Aires': 'es', 'America/Sao_Paulo': 'pt',
+      'Asia/Shanghai': 'zh-cn', 'Asia/Chongqing': 'zh-cn', 'Asia/Taipei': 'zh-tw', 'Asia/Hong_Kong': 'zh-tw',
+      'Asia/Tokyo': 'ja', 'Asia/Seoul': 'ko', 'Asia/Jakarta': 'id', 'Asia/Bangkok': 'th', 'Asia/Ho_Chi_Minh': 'vi', 'Asia/Saigon': 'vi',
+    };
+    let zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    const browser = ((navigator.languages && navigator.languages[0]) || navigator.language || 'en').toLowerCase();
+    const pref = force || (browser.split('-')[0] === 'en' && TZ[zone]) || browser;
     const base = pref.split('-')[0];
     let said = null; try { said = localStorage.getItem('w2w-translate'); } catch (e) {}
     const local = !host || host === 'localhost' || /^[\d.]+$/.test(host);
@@ -403,7 +420,8 @@
         tr: ['Bu sayfa {l} olarak görüntülensin mi?', 'Çevir', 'Hayır, teşekkürler'],
         ur: ['کیا یہ صفحہ {l} میں دیکھنا چاہیں گے؟', 'ترجمہ کریں', 'نہیں، شکریہ'],
         zh: ['要以{l}查看此页面吗？', '翻译', '不用了'],
-      }[base] || ['View this page in {l}?', 'Translate', 'No thanks'];
+        'zh-TW': ['要以{l}檢視此頁面嗎？', '翻譯', '不用了'],
+      }[tl === 'zh-TW' ? 'zh-TW' : base] || ['View this page in {l}?', 'Translate', 'No thanks'];
       // Google's page proxy: dashes doubled, dots become dashes
       const proxy = `https://${host.replace(/-/g, '--').replace(/\./g, '-')}.translate.goog${location.pathname}?_x_tr_sl=en&_x_tr_tl=${encodeURIComponent(tl)}&_x_tr_hl=${encodeURIComponent(tl)}${location.hash}`;
       const box = document.createElement('aside');
