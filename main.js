@@ -442,6 +442,25 @@
   /* ---------- "Ask for a walkthrough" fills in the form's request ---------- */
   $$('[data-want]').forEach(a => a.addEventListener('click', () => { $('#f-want').value = a.dataset.want; }));
 
+  /* ---------- "Something else?" carries the visitor's own words into the enquiry ---------- */
+  {
+    const wish = $('.wish'), input = $('#wish'), note = $('#wish-note'), words = $('#f-words');
+    let added = '';
+    const warn = on => { input.classList.toggle('is-invalid', on); input.setAttribute('aria-invalid', on); note.hidden = !on; note.textContent = on ? 'Type what you want first.' : ''; };
+    input.addEventListener('input', () => { if (input.value.trim()) warn(false); });
+    wish.addEventListener('submit', e => {
+      e.preventDefault();
+      const text = input.value.trim(); warn(!text);
+      if (!text) return input.focus();
+      const line = `I want: ${text}`, now = words.value.trim();
+      // a second go replaces the first; anything else already written is kept
+      words.value = added && now.includes(added) ? now.replace(added, () => line) : now ? `${now}\n\n${line}` : line;
+      added = line; words.classList.remove('is-invalid');
+      $('#f-want').value = 'A general question answered';
+      $('#contact').scrollIntoView(); words.focus({ preventScroll: true });
+    });
+  }
+
   /* ---------- Product demonstrations (illustrative data) ---------- */
   {
     // export order: each team signs off its own stage
